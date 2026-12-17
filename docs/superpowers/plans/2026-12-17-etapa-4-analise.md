@@ -88,14 +88,14 @@ Em cada tarefa, os testes de navegador vêm antes dos unitários. `npm run e2e` 
   - `useGame(initial: GameState)`, que também retoma o relógio, e `GameScreen` com `initial: SavedGame`
   - `e2e/helpers.ts`, com as funções comuns aos testes de navegador
 
-- [ ] **Passo 1: guardar o plano**
+- [x] **Passo 1: guardar o plano**
 
 ```bash
 git add docs
 git commit -m "docs: plano da etapa 4"
 ```
 
-- [ ] **Passo 2: separar as funções comuns dos testes de navegador**
+- [x] **Passo 2: separar as funções comuns dos testes de navegador**
 
 `e2e/game.spec.ts` já passa de 200 linhas, e esta etapa traz quatro assuntos novos. Cada um terá seu arquivo.
 
@@ -194,7 +194,7 @@ export async function scriptEngine(page: Page, replies: string[]) {
 Comando: `npm run e2e`
 Esperado: os mesmos 80 testes passam.
 
-- [ ] **Passo 3: escrever os testes de navegador**
+- [x] **Passo 3: escrever os testes de navegador**
 
 `e2e/menu.spec.ts`:
 
@@ -221,12 +221,12 @@ test('avisa quando o endereço é de uma partida que não existe', async ({ page
 })
 ```
 
-- [ ] **Passo 4: ver os testes de navegador falharem**
+- [x] **Passo 4: ver os testes de navegador falharem**
 
 Comando: `npm run e2e`
 Esperado: 8 falham e 80 passam, porque ainda não há menu nem endereço de partida.
 
-- [ ] **Passo 5: escrever os testes unitários**
+- [x] **Passo 5: escrever os testes unitários**
 
 `src/ui/route.test.ts`:
 
@@ -280,12 +280,12 @@ describe('partida guardada', () => {
 })
 ```
 
-- [ ] **Passo 6: ver os testes unitários falharem**
+- [x] **Passo 6: ver os testes unitários falharem**
 
 Comando: `npm test`
 Esperado: FALHA com `Cannot find module './route'` e `Cannot find module './savedGame'`. Os outros 84 passam.
 
-- [ ] **Passo 7: implementar endereços e formato da partida**
+- [x] **Passo 7: implementar endereços e formato da partida**
 
 `src/ui/route.ts`:
 
@@ -353,7 +353,7 @@ export const restoreGame = (saved: SavedGame): SavedGame => ({ ...saved, ...paus
 export const worthSaving = (game: GameState): boolean => game.moves.length > 0 || game.assists.includes('undo')
 ```
 
-- [ ] **Passo 8: ligar as telas**
+- [x] **Passo 8: ligar as telas**
 
 `src/ui/Nav.tsx`:
 
@@ -686,12 +686,12 @@ function NotFound() {
    margin: 8px 0 12px;
 ```
 
-- [ ] **Passo 9: ver os testes passarem**
+- [x] **Passo 9: ver os testes passarem**
 
 Comando: `npm test && npx tsc --noEmit && npm run e2e`
 Esperado: 95 testes unitários e 88 de navegador passam.
 
-- [ ] **Passo 10: commit**
+- [x] **Passo 10: commit**
 
 ```bash
 git add src e2e
@@ -717,7 +717,7 @@ git commit -m "feat: endereços e menu"
 
 O módulo do banco é testado em navegadores de verdade, e não com uma imitação do IndexedDB em Node. Os defeitos que importam aqui, como gravar com a página fechando, só aparecem neles.
 
-- [ ] **Passo 1: escrever os testes**
+- [x] **Passo 1: escrever os testes**
 
 `e2e/helpers.ts`:
 
@@ -838,12 +838,12 @@ test('guarda o resultado mesmo quando a página recarrega na hora', async ({ pag
 })
 ```
 
-- [ ] **Passo 2: ver os testes falharem**
+- [x] **Passo 2: ver os testes falharem**
 
 Comando: `npm run e2e`
 Esperado: 16 falham e 92 passam. O teste "sem lances, não há partida para continuar" já passa, porque nada é guardado ainda.
 
-- [ ] **Passo 3: implementar o armazenamento**
+- [x] **Passo 3: implementar o armazenamento**
 
 `src/storage/db.ts`:
 
@@ -995,7 +995,7 @@ export function useSaved<T>(read: () => Promise<T | undefined>, key: string): T 
 }
 ```
 
-- [ ] **Passo 4: retomar a partida nas telas**
+- [x] **Passo 4: retomar a partida nas telas**
 
 `src/ui/NotFound.tsx`:
 
@@ -1243,12 +1243,12 @@ function PreparedGame({ initial, onStart }: { initial: SavedGame; onStart: (setu
    padding: 12px;
 ```
 
-- [ ] **Passo 5: ver os testes passarem**
+- [x] **Passo 5: ver os testes passarem**
 
 Comando: `npm test && npx tsc --noEmit && npm run e2e`
 Esperado: 95 testes unitários e 108 de navegador passam.
 
-- [ ] **Passo 6: commit**
+- [x] **Passo 6: commit**
 
 ```bash
 git add src e2e
@@ -1272,7 +1272,7 @@ git commit -m "feat: partidas guardadas e retomadas"
   - `deleteGame(id)` e `deleteAllGames()`, que apagam também as análises
   - `useChoice(name, options, initial): [T, (value: T) => void]`
 
-- [ ] **Passo 1: escrever os testes de navegador**
+- [x] **Passo 1: escrever os testes de navegador**
 
 `e2e/history.spec.ts`:
 
@@ -1333,12 +1333,12 @@ test('a escolha mostra o placar e lembra cor e tempo', async ({ page }) => {
 })
 ```
 
-- [ ] **Passo 2: ver os testes de navegador falharem**
+- [x] **Passo 2: ver os testes de navegador falharem**
 
 Comando: `npm run e2e`
 Esperado: 8 falham e 108 passam, porque ainda não há histórico nem placar.
 
-- [ ] **Passo 3: escrever os testes unitários**
+- [x] **Passo 3: escrever os testes unitários**
 
 `src/game/score.test.ts`:
 
@@ -1420,12 +1420,12 @@ describe('toPgn', () => {
 })
 ```
 
-- [ ] **Passo 4: ver os testes unitários falharem**
+- [x] **Passo 4: ver os testes unitários falharem**
 
 Comando: `npm test`
 Esperado: FALHA com `Cannot find module './score'` e `Cannot find module './pgn'`. Os outros 95 passam.
 
-- [ ] **Passo 5: implementar placar, PGN e exclusão**
+- [x] **Passo 5: implementar placar, PGN e exclusão**
 
 `src/game/score.ts`:
 
@@ -1518,7 +1518,7 @@ function pgnResult({ result }: SavedGame): string {
 +}
 ```
 
-- [ ] **Passo 6: criar a tela e completar a escolha do bot**
+- [x] **Passo 6: criar a tela e completar a escolha do bot**
 
 `src/ui/HistoryScreen.tsx`:
 
@@ -1883,12 +1883,12 @@ function read(name: string): string | null {
    display: grid;
 ```
 
-- [ ] **Passo 7: ver os testes passarem**
+- [x] **Passo 7: ver os testes passarem**
 
 Comando: `npm test && npx tsc --noEmit && npm run e2e`
 Esperado: 99 testes unitários e 116 de navegador passam.
 
-- [ ] **Passo 8: commit**
+- [x] **Passo 8: commit**
 
 ```bash
 git add src e2e
@@ -1914,7 +1914,7 @@ git commit -m "feat: histórico, placar e exportação em PGN"
   - `accuracyOf(reviews, color): number | null`
   - `analyseGame(game, { engine, signal, onProgress }): Promise<AnalysedPosition[]>`
 
-- [ ] **Passo 1: escrever os testes**
+- [x] **Passo 1: escrever os testes**
 
 `src/analysis/review.test.ts`:
 
@@ -2030,12 +2030,12 @@ describe('analyseGame', () => {
  
 ```
 
-- [ ] **Passo 2: ver os testes falharem**
+- [x] **Passo 2: ver os testes falharem**
 
 Comando: `npm test`
 Esperado: FALHA com `Cannot find module './review'`, `Cannot find module './analyseGame'` e 1 teste de `stockfish.test.ts`. Os outros 98 passam.
 
-- [ ] **Passo 3: implementar**
+- [x] **Passo 3: implementar**
 
 `src/analysis/review.ts`:
 
@@ -2199,12 +2199,12 @@ function endOf(game: GameState, ply: number): Evaluation | null {
          onLine,
 ```
 
-- [ ] **Passo 4: ver os testes passarem**
+- [x] **Passo 4: ver os testes passarem**
 
 Comando: `npm test && npx tsc --noEmit`
 Esperado: 112 testes passam e nenhum erro de tipo.
 
-- [ ] **Passo 5: commit**
+- [x] **Passo 5: commit**
 
 ```bash
 git add src
@@ -2228,7 +2228,7 @@ git commit -m "feat: classificação de lances e precisão"
   - `useViewedPly(lastPly, initial?): { ply: number; view(next: number): void; isLive: boolean }`, usado também por `GameScreen`
   - `MoveList` aceita `marks?: ReactNode[]`
 
-- [ ] **Passo 1: escrever os testes de navegador**
+- [x] **Passo 1: escrever os testes de navegador**
 
 `e2e/analysis.spec.ts`:
 
@@ -2326,12 +2326,12 @@ test('desfazer depois da análise pede uma nova', async ({ page }) => {
 })
 ```
 
-- [ ] **Passo 2: ver os testes de navegador falharem**
+- [x] **Passo 2: ver os testes de navegador falharem**
 
 Comando: `npm run e2e`
 Esperado: 20 falham e 116 passam, porque o link Analisar ainda não existe.
 
-- [ ] **Passo 3: escrever o teste unitário**
+- [x] **Passo 3: escrever o teste unitário**
 
 `src/game/notation.test.ts`:
 
@@ -2348,12 +2348,12 @@ it('numera a sequência a partir de qualquer cor', () => {
 })
 ```
 
-- [ ] **Passo 4: ver o teste unitário falhar**
+- [x] **Passo 4: ver o teste unitário falhar**
 
 Comando: `npm test`
 Esperado: FALHA com `Cannot find module './notation'`. Os outros 112 passam.
 
-- [ ] **Passo 5: implementar notação, armazenamento e cálculo com progresso**
+- [x] **Passo 5: implementar notação, armazenamento e cálculo com progresso**
 
 `src/game/notation.ts`:
 
@@ -2486,7 +2486,7 @@ export function useViewedPly(lastPly: number, initial: number | null = null) {
 }
 ```
 
-- [ ] **Passo 6: montar a tela**
+- [x] **Passo 6: montar a tela**
 
 `src/ui/ClassMark.tsx`:
 
@@ -3028,12 +3028,12 @@ function errorSummary(reviews: MoveReview[], color: Color): string {
    .game {
 ```
 
-- [ ] **Passo 7: ver os testes passarem**
+- [x] **Passo 7: ver os testes passarem**
 
 Comando: `npm test && npx tsc --noEmit && npm run e2e`
 Esperado: 113 testes unitários e 136 de navegador passam.
 
-- [ ] **Passo 8: commit**
+- [x] **Passo 8: commit**
 
 ```bash
 git add src e2e
@@ -3047,7 +3047,7 @@ git commit -m "feat: tela de análise da partida"
 **Arquivos:**
 - Modificar: `README.md`
 
-- [ ] **Passo 1: atualizar o README**
+- [x] **Passo 1: atualizar o README**
 
 `README.md`:
 
@@ -3065,12 +3065,12 @@ git commit -m "feat: tela de análise da partida"
  Requer Node 22 ou mais novo.
 ```
 
-- [ ] **Passo 2: verificar do zero**
+- [x] **Passo 2: verificar do zero**
 
 Comando: `rm -rf node_modules dist public/engines && npm ci && npm run engines && npm test && npm run test:model && npm run e2e`
 Esperado: 113 testes unitários, 2 com o modelo real e 136 de navegador passam.
 
-- [ ] **Passo 3: commit**
+- [x] **Passo 3: commit**
 
 ```bash
 git add README.md

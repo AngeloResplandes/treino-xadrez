@@ -6,6 +6,8 @@ O rating de cada bot é aproximado e usa a escala de blitz do chess.com. Este pr
 
 Durante a partida você pode pedir dica, desfazer lances e ligar a barra de avaliação. A partida em que você usa uma dessas ajudas fica marcada "com ajuda".
 
+As partidas ficam guardadas neste navegador. No histórico, você pode continuar, analisar lance a lance, exportar em PGN ou apagar cada uma.
+
 ## Rodar
 
 Requer Node 22 ou mais novo.
