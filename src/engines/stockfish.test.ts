@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { EngineError } from './error'
-import { StockfishClient, type UciWorker } from './stockfish'
+import { parseScore, StockfishClient, type UciWorker } from './stockfish'
 
 const search = { moves: ['e2e4'], movetimeMs: 10, elo: 2075 }
 const never = new AbortController().signal
@@ -83,5 +83,42 @@ describe('StockfishClient', () => {
     const createWorker = vi.fn(() => fakeWorker(() => undefined).worker)
     await expect(new StockfishClient(createWorker, 20).bestMove(search, never)).rejects.toThrow(EngineError)
     expect(createWorker).toHaveBeenCalledTimes(2)
+  })
+
+  it('avalia em força máxima, do ponto de vista das brancas', async () => {
+    const { worker, sent } = fakeWorker((reply) => {
+      reply('info depth 1 seldepth 2 score cp 80 nodes 20 pv e7e5')
+      reply('info depth 9 score cp 999 lowerbound nodes 900')
+      reply('info depth 10 seldepth 14 score cp 35 nodes 999 pv c7c5')
+      reply('bestmove c7c5 ponder g1f3')
+    })
+    const analysis = await new StockfishClient(() => worker).analyse({ moves: ['e2e4'], movetimeMs: 10 }, never)
+    expect(analysis).toEqual({ score: { kind: 'cp', value: -35 }, best: 'c7c5' })
+    expect(sent).toContain('setoption name UCI_LimitStrength value false')
+  })
+
+  it('limpa a memória do motor quando um bot joga depois de uma avaliação', async () => {
+    const { worker, sent } = fakeWorker((reply) => {
+      reply('info depth 1 score cp 0')
+      reply('bestmove e7e5')
+    })
+    const client = new StockfishClient(() => worker)
+    const resets = () => sent.filter((command) => command === 'ucinewgame').length
+    await client.bestMove(search, never)
+    expect(resets()).toBe(0)
+    await client.analyse(search, never)
+    await client.bestMove(search, never)
+    expect(resets()).toBe(1)
+    await client.bestMove(search, never)
+    expect(resets()).toBe(1)
+  })
+})
+
+describe('parseScore', () => {
+  it('lê mate e ignora linhas sem avaliação', () => {
+    expect(parseScore('info depth 5 score mate 2 pv h5f7', true)).toEqual({ kind: 'mate', value: 2 })
+    expect(parseScore('info depth 5 score mate -2 pv h5f7', false)).toEqual({ kind: 'mate', value: 2 })
+    expect(parseScore('info string NNUE evaluation', true)).toBeNull()
+    expect(parseScore('bestmove e2e4', true)).toBeNull()
   })
 })
