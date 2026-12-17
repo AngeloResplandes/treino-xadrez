@@ -4,10 +4,13 @@ import { opposite, type Color } from '../game/clock'
 import { fenAt, type GameSetup } from '../game/game'
 import { Avatar } from './Avatar'
 import { Board } from './Board'
+import { EvaluationBar } from './EvaluationBar'
 import { formatClock, resultLabel } from './labels'
 import { MoveList } from './MoveList'
+import { useEvaluation } from './useEvaluation'
 import { useGame } from './useGame'
 import { useHint } from './useHint'
+import { usePreference } from './usePreference'
 
 type GameScreenProps = { setup: GameSetup; onRematch: () => void; onExit: () => void }
 
@@ -35,11 +38,18 @@ export function GameScreen({ setup, onRematch, onExit }: GameScreenProps) {
   const result = resultLabel(game)
   const canMove = isLive && !result && !botThinking && !engineFailed
   const lastSan = game.moves.at(-1)?.san
-  const { hint, advance: advanceHint } = useHint(
-    game.moves.map((played) => played.uci),
-    canMove,
-  )
+  const fen = fenAt(game, ply)
+  const uciMoves = game.moves.map((played) => played.uci)
+  const { hint, advance: advanceHint } = useHint(uciMoves, canMove)
   const hintedMove = hint && 'best' in hint ? hint.best : undefined
+
+  const [showEvaluation, toggleEvaluation] = usePreference('avaliacao', false)
+  const evaluation = useEvaluation(uciMoves.slice(0, ply), fen, showEvaluation)
+  const isOver = game.result !== null
+  // Também marca a partida que volta a correr depois de desfazer o fim.
+  useEffect(() => {
+    if (showEvaluation) addAssist('evaluation')
+  }, [showEvaluation, isOver])
 
   const showHint = () => {
     addAssist('hint')
@@ -78,15 +88,18 @@ export function GameScreen({ setup, onRematch, onExit }: GameScreenProps) {
     <main className="game">
       <section className="table">
         {player(opposite(orientation))}
-        <Board
-          fen={fenAt(game, ply)}
-          orientation={orientation}
-          movable={canMove ? setup.playerColor : null}
-          lastMove={ply > 0 ? game.moves[ply - 1].uci : null}
-          hintSquare={hintedMove?.slice(0, 2)}
-          hintMove={hint?.stage === 'move' ? hintedMove : undefined}
-          onMove={move}
-        />
+        <div className="board-row">
+          {showEvaluation && <EvaluationBar evaluation={evaluation} orientation={orientation} />}
+          <Board
+            fen={fen}
+            orientation={orientation}
+            movable={canMove ? setup.playerColor : null}
+            lastMove={ply > 0 ? game.moves[ply - 1].uci : null}
+            hintSquare={hintedMove?.slice(0, 2)}
+            hintMove={hint?.stage === 'move' ? hintedMove : undefined}
+            onMove={move}
+          />
+        </div>
         {player(orientation)}
       </section>
 
@@ -146,7 +159,10 @@ export function GameScreen({ setup, onRematch, onExit }: GameScreenProps) {
               <button className="wide" onClick={() => setOrientation(opposite(orientation))}>
                 Girar
               </button>
-              <button className="wide" onClick={() => setConfirmingResign(true)} disabled={result !== null}>
+              <button onClick={toggleEvaluation} aria-pressed={showEvaluation}>
+                Avaliação
+              </button>
+              <button onClick={() => setConfirmingResign(true)} disabled={result !== null}>
                 Desistir
               </button>
             </>

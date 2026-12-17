@@ -5,6 +5,7 @@ const MODEL = '**/engines/maia3-5m.fp16.onnx'
 
 const square = (page: Page, name: string) => page.locator(`[data-square="${name}"]`)
 const moves = (page: Page) => page.getByRole('list', { name: 'Lances' }).getByRole('button')
+const evaluation = (page: Page) => page.getByRole('img', { name: 'Avaliação' })
 const arrow = (page: Page) => page.locator('marker[id*="arrowhead"]')
 
 // A biblioteca do tabuleiro também cria um elemento com role=status, fora do painel.
@@ -107,6 +108,8 @@ test('tabuleiro e ações cabem na tela sem rolar', async ({ page }) => {
   await start(page, { time: '5 min' })
   await tapMove(page, 'e2', 'e4')
   await expect(moves(page)).toHaveCount(2)
+  await page.getByRole('button', { name: 'Avaliação' }).click()
+  await expect(evaluation(page)).toBeInViewport({ ratio: 1 })
   await expect(square(page, 'a8')).toBeInViewport({ ratio: 1 })
   await expect(page.getByRole('button', { name: 'Desistir' })).toBeInViewport({ ratio: 1 })
   const overflow = await page.evaluate(() => {
@@ -207,4 +210,33 @@ test('desfazer reabre a partida perdida e marca a ajuda', async ({ page }) => {
   await page.getByRole('button', { name: 'Confirmar' }).click()
   await expect(result(page)).toContainText('por desistência, com ajuda')
   await expect(page.getByRole('button', { name: 'Desfazer' })).toBeDisabled()
+})
+
+test('a barra começa desligada, acompanha os lances e fica guardada', async ({ page }) => {
+  await start(page)
+  await expect(evaluation(page)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Avaliação' }).click()
+  await expect(evaluation(page)).toHaveAccessibleName(/\d,\d$/)
+  await tapMove(page, 'f2', 'f3')
+  await expect(moves(page)).toHaveCount(2)
+  await tapMove(page, 'g2', 'g4')
+  await expect(evaluation(page)).toHaveAccessibleName(/-(M?\d|\d,\d)|0–1/)
+  await page.reload()
+  await start(page)
+  await expect(evaluation(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Desistir' }).click()
+  await page.getByRole('button', { name: 'Confirmar' }).click()
+  await expect(result(page)).toContainText('com ajuda')
+})
+
+test('a barra mostra o resultado do mate', async ({ page }) => {
+  await scriptEngine(page, ['e7e5', 'd8h4'])
+  await start(page)
+  await tapMove(page, 'f2', 'f3')
+  await expect(moves(page)).toHaveCount(2)
+  await tapMove(page, 'g2', 'g4')
+  await expect(result(page)).toContainText('Você perdeu por xeque-mate')
+  await page.getByRole('button', { name: 'Avaliação' }).click()
+  await expect(evaluation(page)).toHaveAccessibleName('Avaliação: 0–1')
+  await expect(result(page)).not.toContainText('com ajuda') // ligada só depois do fim
 })
