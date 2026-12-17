@@ -81,14 +81,14 @@ Os trechos em `diff` podem ser aplicados com `git apply`.
 
 O Stockfish informa a avaliação do ponto de vista de quem tem a vez. `parseScore` inverte o sinal quando as pretas jogam, e o resto do site só vê o ponto de vista das brancas.
 
-- [ ] **Passo 1: guardar o plano**
+- [x] **Passo 1: guardar o plano**
 
 ```bash
 git add docs
 git commit -m "docs: plano da etapa 3"
 ```
 
-- [ ] **Passo 2: escrever os testes**
+- [x] **Passo 2: escrever os testes**
 
 `src/analysis/winChance.test.ts`:
 
@@ -179,12 +179,12 @@ describe('scoreLabel', () => {
  })
 ```
 
-- [ ] **Passo 3: ver os testes falharem**
+- [x] **Passo 3: ver os testes falharem**
 
 Comando: `npm test`
 Esperado: FALHA com `Cannot find module './winChance'` e mais 3 falhas em `stockfish.test.ts`, porque `analyse` e `parseScore` ainda não existem. 61 testes passam.
 
-- [ ] **Passo 4: implementar**
+- [x] **Passo 4: implementar**
 
 `src/analysis/winChance.ts`:
 
@@ -389,12 +389,12 @@ export function parseScore(line: string, whiteToMove: boolean): Score | null {
 }
 ```
 
-- [ ] **Passo 5: ver os testes passarem**
+- [x] **Passo 5: ver os testes passarem**
 
 Comando: `npm test && npx tsc --noEmit`
 Esperado: 73 testes passam e nenhum erro de tipo.
 
-- [ ] **Passo 6: commit**
+- [x] **Passo 6: commit**
 
 ```bash
 git add src
@@ -419,7 +419,7 @@ git commit -m "feat: avaliação de posições com o Stockfish"
 
 Cada lance já guarda o relógio do momento em que foi jogado. Desfazer corta a lista e retoma a partir do último relógio que sobrou.
 
-- [ ] **Passo 1: escrever os testes**
+- [x] **Passo 1: escrever os testes**
 
 `src/game/game.test.ts`:
 
@@ -481,12 +481,12 @@ Cada lance já guarda o relógio do momento em que foi jogado. Desfazer corta a 
 +})
 ```
 
-- [ ] **Passo 2: ver os testes falharem**
+- [x] **Passo 2: ver os testes falharem**
 
 Comando: `npm test`
 Esperado: FALHA. Os 5 testes novos falham com `is not a function`, e os outros 73 passam.
 
-- [ ] **Passo 3: implementar**
+- [x] **Passo 3: implementar**
 
 `src/game/game.ts`:
 
@@ -550,12 +550,12 @@ Esperado: FALHA. Os 5 testes novos falham com `is not a function`, e os outros 7
    if (!loser) return game
 ```
 
-- [ ] **Passo 4: ver os testes passarem**
+- [x] **Passo 4: ver os testes passarem**
 
 Comando: `npm test && npx tsc --noEmit`
 Esperado: 78 testes passam e nenhum erro de tipo.
 
-- [ ] **Passo 5: commit**
+- [x] **Passo 5: commit**
 
 ```bash
 git add src
@@ -581,7 +581,7 @@ git commit -m "feat: regras de desfazer e registro de ajudas"
 
 Desfazer enquanto o bot pensa não precisa de código próprio para cancelar: `useGame` já cancela o pedido quando a posição muda.
 
-- [ ] **Passo 1: escrever os testes**
+- [x] **Passo 1: escrever os testes**
 
 `src/ui/labels.test.ts`:
 
@@ -672,7 +672,7 @@ Desfazer enquanto o bot pensa não precisa de código próprio para cancelar: `u
 +})
 ```
 
-- [ ] **Passo 2: ver os testes falharem**
+- [x] **Passo 2: ver os testes falharem**
 
 Comando: `npm test`
 Esperado: FALHA. 1 teste falha, porque o resultado ainda não diz "com ajuda". 77 passam.
@@ -680,7 +680,7 @@ Esperado: FALHA. 1 teste falha, porque o resultado ainda não diz "com ajuda". 7
 Comando: `npm run e2e`
 Esperado: 16 falham e 52 passam, porque os botões Dica e Desfazer ainda não existem.
 
-- [ ] **Passo 3: implementar a dica e o desfazer**
+- [x] **Passo 3: implementar a dica e o desfazer**
 
 `src/ui/useHint.ts`:
 
@@ -830,7 +830,7 @@ export function useHint(moves: string[], available: boolean) {
  /** Abaixo de 20 s mostra os décimos de segundo. */
 ```
 
-- [ ] **Passo 4: ligar os botões na tela**
+- [x] **Passo 4: ligar os botões na tela**
 
 `src/ui/GameScreen.tsx`:
 
@@ -970,12 +970,12 @@ export function useHint(moves: string[], available: boolean) {
  .promotion {
 ```
 
-- [ ] **Passo 5: ver os testes passarem**
+- [x] **Passo 5: ver os testes passarem**
 
 Comando: `npm test && npx tsc --noEmit && npm run e2e`
 Esperado: 78 testes unitários e 68 de navegador passam.
 
-- [ ] **Passo 6: commit**
+- [x] **Passo 6: commit**
 
 ```bash
 git add src e2e
@@ -1000,7 +1000,7 @@ git commit -m "feat: dica em duas etapas e botão de desfazer"
 
 O motor não analisa mate nem afogamento, por isso `finalEvaluation` responde nessas posições.
 
-- [ ] **Passo 1: escrever os testes de navegador**
+- [x] **Passo 1: escrever os testes de navegador**
 
 `e2e/game.spec.ts`:
 
@@ -1059,12 +1059,12 @@ O motor não analisa mate nem afogamento, por isso `finalEvaluation` responde ne
 +})
 ```
 
-- [ ] **Passo 2: ver os testes de navegador falharem**
+- [x] **Passo 2: ver os testes de navegador falharem**
 
 Comando: `npm run e2e`
 Esperado: 12 falham e 64 passam, porque o botão Avaliação ainda não existe. Este passo vem antes dos testes unitários porque `npm run e2e` confere os tipos ao compilar, e eles importam código que ainda não existe.
 
-- [ ] **Passo 3: escrever os testes unitários**
+- [x] **Passo 3: escrever os testes unitários**
 
 `src/analysis/winChance.test.ts`:
 
@@ -1093,12 +1093,12 @@ Esperado: 12 falham e 64 passam, porque o botão Avaliação ainda não existe. 
 +})
 ```
 
-- [ ] **Passo 4: ver os testes unitários falharem**
+- [x] **Passo 4: ver os testes unitários falharem**
 
 Comando: `npm test`
 Esperado: FALHA com `finalEvaluation is not a function`. 78 passam e 1 falha.
 
-- [ ] **Passo 5: implementar a avaliação**
+- [x] **Passo 5: implementar a avaliação**
 
 `src/analysis/winChance.ts`:
 
@@ -1196,7 +1196,7 @@ export function useEvaluation(moves: string[], fen: string, enabled: boolean): E
 }
 ```
 
-- [ ] **Passo 6: desenhar a barra**
+- [x] **Passo 6: desenhar a barra**
 
 `src/ui/EvaluationBar.tsx`:
 
@@ -1411,12 +1411,12 @@ export function EvaluationBar({ evaluation, orientation }: EvaluationBarProps) {
    }
 ```
 
-- [ ] **Passo 7: ver os testes passarem**
+- [x] **Passo 7: ver os testes passarem**
 
 Comando: `npm test && npx tsc --noEmit && npm run e2e`
 Esperado: 79 testes unitários e 76 de navegador passam.
 
-- [ ] **Passo 8: commit**
+- [x] **Passo 8: commit**
 
 ```bash
 git add src e2e
@@ -1438,7 +1438,7 @@ git commit -m "feat: barra de avaliação"
 
 O som vem ligado. O navegador só libera o áudio depois de um toque na página, e o botão Jogar já conta como esse toque.
 
-- [ ] **Passo 1: escrever os testes de navegador**
+- [x] **Passo 1: escrever os testes de navegador**
 
 `e2e/game.spec.ts`:
 
@@ -1475,12 +1475,12 @@ O som vem ligado. O navegador só libera o áudio depois de um toque na página,
 +})
 ```
 
-- [ ] **Passo 2: ver os testes de navegador falharem**
+- [x] **Passo 2: ver os testes de navegador falharem**
 
 Comando: `npm run e2e`
 Esperado: 4 falham e 76 passam, porque ainda não há som. Este passo vem antes dos testes unitários porque `npm run e2e` confere os tipos ao compilar, e eles importam código que ainda não existe.
 
-- [ ] **Passo 3: escrever os testes unitários**
+- [x] **Passo 3: escrever os testes unitários**
 
 `src/ui/sound.test.ts`:
 
@@ -1508,12 +1508,12 @@ describe('soundFor', () => {
 })
 ```
 
-- [ ] **Passo 4: ver os testes unitários falharem**
+- [x] **Passo 4: ver os testes unitários falharem**
 
 Comando: `npm test`
 Esperado: FALHA com `Cannot find module './sound'`. Os outros 79 passam.
 
-- [ ] **Passo 5: implementar**
+- [x] **Passo 5: implementar**
 
 `src/ui/sound.ts`:
 
@@ -1620,12 +1620,12 @@ export function useSound(game: GameState, enabled: boolean) {
                </button>
 ```
 
-- [ ] **Passo 6: ver os testes passarem**
+- [x] **Passo 6: ver os testes passarem**
 
 Comando: `npm test && npx tsc --noEmit && npm run e2e`
 Esperado: 84 testes unitários e 80 de navegador passam.
 
-- [ ] **Passo 7: commit**
+- [x] **Passo 7: commit**
 
 ```bash
 git add src e2e
@@ -1639,7 +1639,7 @@ git commit -m "feat: sons dos lances"
 **Arquivos:**
 - Modificar: `README.md`
 
-- [ ] **Passo 1: atualizar o README**
+- [x] **Passo 1: atualizar o README**
 
 `README.md`:
 
@@ -1657,12 +1657,12 @@ git commit -m "feat: sons dos lances"
  Requer Node 22 ou mais novo.
 ```
 
-- [ ] **Passo 2: verificar do zero**
+- [x] **Passo 2: verificar do zero**
 
 Comando: `rm -rf node_modules dist public/engines && npm ci && npm run engines && npm test && npm run test:model && npm run e2e`
 Esperado: 84 testes unitários, 2 com o modelo real e 80 de navegador passam.
 
-- [ ] **Passo 3: commit**
+- [x] **Passo 3: commit**
 
 ```bash
 git add README.md

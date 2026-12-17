@@ -4,6 +4,8 @@ Site para jogar xadrez contra bots no celular ou no computador. Sem conta e sem 
 
 O rating de cada bot é aproximado e usa a escala de blitz do chess.com. Este projeto não tem ligação com o chess.com.
 
+Durante a partida você pode pedir dica, desfazer lances e ligar a barra de avaliação. A partida em que você usa uma dessas ajudas fica marcada "com ajuda".
+
 ## Rodar
 
 Requer Node 22 ou mais novo.
