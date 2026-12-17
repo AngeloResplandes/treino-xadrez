@@ -1,16 +1,15 @@
 import { useState } from 'react'
-import { botById } from './bots/catalog'
-import { engines } from './engines'
 import type { GameSetup } from './game/game'
+import { createGame, type SavedGame } from './game/savedGame'
 import { Diagnostics } from './ui/Diagnostics'
-import { GameScreen } from './ui/GameScreen'
-import { LoadingScreen } from './ui/LoadingScreen'
+import { GameRoute } from './ui/GameRoute'
+import { Nav } from './ui/Nav'
+import { navigate, paths, useRoute } from './ui/route'
 import { SetupScreen } from './ui/SetupScreen'
 
 export function App() {
-  const [setup, setSetup] = useState<GameSetup | null>(null)
-  const [gameNumber, setGameNumber] = useState(0)
-  const [maiaReady, setMaiaReady] = useState(engines.maia.ready)
+  const route = useRoute()
+  const [started, setStarted] = useState<SavedGame | null>(null)
 
   if (typeof WebAssembly === 'undefined') {
     return (
@@ -21,30 +20,40 @@ export function App() {
     )
   }
 
-  if (location.hash === '#diagnostico') return <Diagnostics />
+  const start = ({ botId, playerColor, timeControl, stockfishFallback }: GameSetup) => {
+    const game = createGame({ botId, playerColor, timeControl, stockfishFallback }, Date.now())
+    setStarted(game)
+    navigate(paths.game(game.id))
+  }
 
-  if (!setup) return <SetupScreen onStart={setSetup} />
-
-  const bot = botById(setup.botId)
-  const exit = () => setSetup(null)
-
-  if (bot.engine.kind === 'maia' && !setup.stockfishFallback && !maiaReady) {
-    return (
-      <LoadingScreen
-        bot={bot}
-        onReady={() => setMaiaReady(true)}
-        onUseStockfish={() => setSetup({ ...setup, stockfishFallback: true })}
-        onExit={exit}
-      />
-    )
+  const screen = () => {
+    switch (route.name) {
+      case 'diagnostics':
+        return <Diagnostics />
+      case 'game':
+        if (started?.id === route.id) return <GameRoute key={route.id} initial={started} onStart={start} />
+        return <NotFound />
+      case 'home':
+        return <SetupScreen onStart={start} />
+      default:
+        return <NotFound />
+    }
   }
 
   return (
-    <GameScreen
-      key={gameNumber}
-      setup={setup}
-      onRematch={() => setGameNumber((current) => current + 1)}
-      onExit={exit}
-    />
+    <div className="app">
+      <Nav current={route.name} />
+      {screen()}
+    </div>
+  )
+}
+
+function NotFound() {
+  return (
+    <main className="notice">
+      <h1>Não encontramos esta partida</h1>
+      <p>Ela pode ter sido apagada ou jogada em outro navegador.</p>
+      <a href={paths.home}>Escolher um bot</a>
+    </main>
   )
 }

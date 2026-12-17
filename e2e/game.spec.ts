@@ -1,40 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-
-const ENGINE = '**/engines/stockfish-19-lite-single.js'
-const MODEL = '**/engines/maia3-5m.fp16.onnx'
-
-const square = (page: Page, name: string) => page.locator(`[data-square="${name}"]`)
-const moves = (page: Page) => page.getByRole('list', { name: 'Lances' }).getByRole('button')
-const evaluation = (page: Page) => page.getByRole('img', { name: 'Avaliação' })
-const arrow = (page: Page) => page.locator('marker[id*="arrowhead"]')
-
-// A biblioteca do tabuleiro também cria um elemento com role=status, fora do painel.
-const result = (page: Page) => page.getByRole('complementary').getByRole('status')
-
-async function start(page: Page, options: { bot?: string; color?: string; time?: string } = {}) {
-  await page.goto('/')
-  await page.getByText(options.bot ?? 'Karina', { exact: true }).click()
-  await page.getByText(options.color ?? 'Brancas', { exact: true }).click()
-  await page.getByText(options.time ?? 'Sem relógio', { exact: true }).click()
-  await page.getByRole('button', { name: 'Jogar' }).click()
-}
-
-async function tapMove(page: Page, from: string, to: string) {
-  await square(page, from).click()
-  await square(page, to).click()
-}
-
-/** Troca o motor por um roteiro de respostas, para testar posições específicas. */
-async function scriptEngine(page: Page, replies: string[]) {
-  const body = `
-    const replies = ${JSON.stringify(replies)}
-    onmessage = ({ data }) => {
-      if (data === 'uci') postMessage('uciok')
-      if (data === 'isready') postMessage('readyok')
-      if (data.startsWith('go')) postMessage('bestmove ' + replies.shift())
-    }`
-  await page.route(ENGINE, (route) => route.fulfill({ contentType: 'text/javascript', body }))
-}
+import { expect, test } from '@playwright/test'
+import { arrow, ENGINE, evaluation, MODEL, moves, result, scriptEngine, square, start, tapMove } from './helpers'
 
 test('joga tocando nas casas e o Stockfish responde', async ({ page }) => {
   await start(page)

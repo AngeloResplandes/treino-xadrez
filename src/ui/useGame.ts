@@ -5,7 +5,6 @@ import { opposite, remaining, type Color } from '../game/clock'
 import {
   checkFlag,
   currentFen,
-  newGame,
   pauseGame,
   playMove,
   resign,
@@ -15,7 +14,6 @@ import {
   undoPly,
   withAssist,
   type Assist,
-  type GameSetup,
   type GameState,
 } from '../game/game'
 
@@ -36,8 +34,8 @@ async function botMove(game: GameState, signal: AbortSignal): Promise<string> {
   return reply.move
 }
 
-export function useGame(setup: GameSetup) {
-  const [game, setGame] = useState(() => newGame(setup))
+export function useGame(initial: GameState) {
+  const [game, setGame] = useState(() => resumeGame(initial, Date.now()))
   const [engineFailed, setEngineFailed] = useState(false)
   const [now, setNow] = useState(() => Date.now())
 

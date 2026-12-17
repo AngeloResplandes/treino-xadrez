@@ -1,27 +1,29 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { botById, ratingLabel } from '../bots/catalog'
 import { opposite, type Color } from '../game/clock'
-import { fenAt, type GameSetup } from '../game/game'
+import { fenAt } from '../game/game'
+import type { SavedGame } from '../game/savedGame'
 import { Avatar } from './Avatar'
 import { Board } from './Board'
 import { EvaluationBar } from './EvaluationBar'
 import { formatClock, resultLabel } from './labels'
 import { MoveList } from './MoveList'
+import { paths } from './route'
 import { useEvaluation } from './useEvaluation'
 import { useGame } from './useGame'
 import { useHint } from './useHint'
 import { usePreference } from './usePreference'
 import { useSound } from './useSound'
 
-type GameScreenProps = { setup: GameSetup; onRematch: () => void; onExit: () => void }
+type GameScreenProps = { initial: SavedGame; onRematch: () => void; onExit: () => void }
 
-export function GameScreen({ setup, onRematch, onExit }: GameScreenProps) {
-  const { game, engineFailed, botThinking, canUndo, timeLeft, move, undo, addAssist, resign, retryEngine } = useGame(setup)
-  const [orientation, setOrientation] = useState<Color>(setup.playerColor)
+export function GameScreen({ initial, onRematch, onExit }: GameScreenProps) {
+  const { game, engineFailed, botThinking, canUndo, timeLeft, move, undo, addAssist, resign, retryEngine } = useGame(initial)
+  const [orientation, setOrientation] = useState<Color>(initial.playerColor)
   const [viewedPly, setViewedPly] = useState<number | null>(null)
   const [confirmingResign, setConfirmingResign] = useState(false)
 
-  const bot = botById(setup.botId)
+  const bot = botById(initial.botId)
   const lastPly = game.moves.length
   const ply = viewedPly ?? lastPly
   const isLive = ply === lastPly
@@ -66,16 +68,21 @@ export function GameScreen({ setup, onRematch, onExit }: GameScreenProps) {
   }
 
   const player = (color: Color): ReactNode => {
-    const isBot = color !== setup.playerColor
+    const isBot = color !== initial.playerColor
     const time = timeLeft(color)
     return (
       <div className="player">
+        {color !== orientation && (
+          <a className="back" href={paths.home} aria-label="Voltar ao início">
+            ←
+          </a>
+        )}
         {isBot ? <Avatar bot={bot} /> : <span className="avatar" aria-hidden="true">V</span>}
         <span className="name">
           <strong>{isBot ? bot.name : 'Você'}</strong> {isBot && (
             <small>
               {ratingLabel(bot)}
-              {setup.stockfishFallback && ' · Stockfish'}
+              {initial.stockfishFallback && ' · Stockfish'}
             </small>
           )}
           {isBot && botThinking && <small>pensando…</small>}
@@ -96,7 +103,7 @@ export function GameScreen({ setup, onRematch, onExit }: GameScreenProps) {
           <Board
             fen={fen}
             orientation={orientation}
-            movable={canMove ? setup.playerColor : null}
+            movable={canMove ? initial.playerColor : null}
             lastMove={ply > 0 ? game.moves[ply - 1].uci : null}
             hintSquare={hintedMove?.slice(0, 2)}
             hintMove={hint?.stage === 'move' ? hintedMove : undefined}
