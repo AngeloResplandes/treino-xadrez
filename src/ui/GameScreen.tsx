@@ -7,11 +7,12 @@ import { Board } from './Board'
 import { formatClock, resultLabel } from './labels'
 import { MoveList } from './MoveList'
 import { useGame } from './useGame'
+import { useHint } from './useHint'
 
 type GameScreenProps = { setup: GameSetup; onRematch: () => void; onExit: () => void }
 
 export function GameScreen({ setup, onRematch, onExit }: GameScreenProps) {
-  const { game, engineFailed, botThinking, timeLeft, move, resign, retryEngine } = useGame(setup)
+  const { game, engineFailed, botThinking, canUndo, timeLeft, move, undo, addAssist, resign, retryEngine } = useGame(setup)
   const [orientation, setOrientation] = useState<Color>(setup.playerColor)
   const [viewedPly, setViewedPly] = useState<number | null>(null)
   const [confirmingResign, setConfirmingResign] = useState(false)
@@ -34,6 +35,22 @@ export function GameScreen({ setup, onRematch, onExit }: GameScreenProps) {
   const result = resultLabel(game)
   const canMove = isLive && !result && !botThinking && !engineFailed
   const lastSan = game.moves.at(-1)?.san
+  const { hint, advance: advanceHint } = useHint(
+    game.moves.map((played) => played.uci),
+    canMove,
+  )
+  const hintedMove = hint && 'best' in hint ? hint.best : undefined
+
+  const showHint = () => {
+    addAssist('hint')
+    advanceHint()
+  }
+
+  const takeBack = () => {
+    setViewedPly(null)
+    setConfirmingResign(false)
+    undo()
+  }
 
   const player = (color: Color): ReactNode => {
     const isBot = color !== setup.playerColor
@@ -66,6 +83,8 @@ export function GameScreen({ setup, onRematch, onExit }: GameScreenProps) {
           orientation={orientation}
           movable={canMove ? setup.playerColor : null}
           lastMove={ply > 0 ? game.moves[ply - 1].uci : null}
+          hintSquare={hintedMove?.slice(0, 2)}
+          hintMove={hint?.stage === 'move' ? hintedMove : undefined}
           onMove={move}
         />
         {player(orientation)}
@@ -95,6 +114,11 @@ export function GameScreen({ setup, onRematch, onExit }: GameScreenProps) {
           </div>
         )}
         <MoveList moves={game.moves} ply={ply} onSelect={view} />
+        {hint?.stage === 'failed' && (
+          <p className="status" role="alert">
+            Não foi possível calcular a dica. Tente de novo.
+          </p>
+        )}
         <div className="actions">
           <button onClick={() => view(ply - 1)} disabled={ply === 0} aria-label="Lance anterior">
             ‹
@@ -102,14 +126,29 @@ export function GameScreen({ setup, onRematch, onExit }: GameScreenProps) {
           <button onClick={() => view(ply + 1)} disabled={isLive} aria-label="Próximo lance">
             ›
           </button>
-          <button onClick={() => setOrientation(opposite(orientation))}>Girar</button>
-          {!result && !confirmingResign && <button onClick={() => setConfirmingResign(true)}>Desistir</button>}
-          {!result && confirmingResign && (
+          <button onClick={showHint} disabled={!canMove || hint?.stage === 'loading' || hint?.stage === 'move'}>
+            {hint?.stage === 'loading' ? 'Pensando' : hint?.stage === 'piece' ? 'Ver lance' : 'Dica'}
+          </button>
+          <button onClick={takeBack} disabled={!canUndo}>
+            Desfazer
+          </button>
+          {confirmingResign && !result ? (
             <>
-              <button className="danger" onClick={resign}>
+              <button className="danger wide" onClick={resign}>
                 Confirmar
               </button>
-              <button onClick={() => setConfirmingResign(false)}>Voltar</button>
+              <button className="wide" onClick={() => setConfirmingResign(false)}>
+                Voltar
+              </button>
+            </>
+          ) : (
+            <>
+              <button className="wide" onClick={() => setOrientation(opposite(orientation))}>
+                Girar
+              </button>
+              <button className="wide" onClick={() => setConfirmingResign(true)} disabled={result !== null}>
+                Desistir
+              </button>
             </>
           )}
         </div>

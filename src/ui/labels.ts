@@ -10,10 +10,10 @@ const REASONS: Record<ResultReason, string> = {
   resignation: 'por desistência',
 }
 
-export function resultLabel({ result, playerColor }: GameState): { title: string; reason: string } | null {
+export function resultLabel({ result, playerColor, assists }: GameState): { title: string; reason: string } | null {
   if (!result) return null
   const title = result.winner === null ? 'Empate' : result.winner === playerColor ? 'Você venceu' : 'Você perdeu'
-  return { title, reason: REASONS[result.reason] }
+  return { title, reason: REASONS[result.reason] + (assists.length > 0 ? ', com ajuda' : '') }
 }
 
 /** Abaixo de 20 s mostra os décimos de segundo. */

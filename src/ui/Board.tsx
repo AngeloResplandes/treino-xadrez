@@ -10,11 +10,15 @@ type BoardProps = {
   /** Cor que pode mover agora, ou null quando o tabuleiro está travado. */
   movable: Color | null
   lastMove: string | null
+  /** Casa destacada pela dica e, na segunda etapa, o lance completo em seta. */
+  hintSquare?: string
+  hintMove?: string
   onMove: (uci: string) => void
 }
 
 const HIGHLIGHT: CSSProperties = { backgroundColor: 'rgba(255, 255, 51, 0.5)' }
 const CHECK: CSSProperties = { background: 'radial-gradient(circle, rgb(255 0 0 / 0.9) 20%, transparent 75%)' }
+const HINT: CSSProperties = { backgroundColor: 'rgb(82 176 220 / 0.8)' }
 const MOVE_DOT: CSSProperties = { backgroundImage: 'radial-gradient(circle, rgb(0 0 0 / 0.2) 24%, transparent 26%)' }
 const CAPTURE_RING: CSSProperties = {
   backgroundImage: 'radial-gradient(circle, transparent 62%, rgb(0 0 0 / 0.2) 64%)',
@@ -27,7 +31,7 @@ const PROMOTIONS = [
   { piece: 'b', label: 'Bispo' },
 ]
 
-export function Board({ fen, orientation, movable, lastMove, onMove }: BoardProps) {
+export function Board({ fen, orientation, movable, lastMove, hintSquare, hintMove, onMove }: BoardProps) {
   // A seleção vale só para a posição em que foi feita: um lance novo a descarta.
   const [selection, setSelection] = useState<{ fen: string; from: Square } | null>(null)
   const [promotion, setPromotion] = useState<{ fen: string; move: string } | null>(null)
@@ -54,6 +58,7 @@ export function Board({ fen, orientation, movable, lastMove, onMove }: BoardProp
   if (lastMove) styles[lastMove.slice(0, 2)] = styles[lastMove.slice(2, 4)] = HIGHLIGHT
   const king = checkedKing(fen)
   if (king) styles[king] = CHECK
+  if (hintSquare) styles[hintSquare] = HINT
   if (selected) styles[selected] = HIGHLIGHT
   for (const { to, capture } of targets) styles[to] = { ...styles[to], ...(capture ? CAPTURE_RING : MOVE_DOT) }
 
@@ -71,6 +76,9 @@ export function Board({ fen, orientation, movable, lastMove, onMove }: BoardProp
           squareStyles: styles,
           animationDurationInMs: 200,
           allowDrawingArrows: false,
+          arrows: hintMove
+            ? [{ startSquare: hintMove.slice(0, 2), endSquare: hintMove.slice(2, 4), color: '#52B0DC' }]
+            : [],
           dragActivationDistance: 5,
           canDragPiece: ({ piece }) => isMovable(piece.pieceType),
           onPieceDrag: ({ square }) => setSelection({ fen, from: square as Square }),

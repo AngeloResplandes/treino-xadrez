@@ -11,6 +11,10 @@ import {
   resign,
   resumeGame,
   turn,
+  undo,
+  undoPly,
+  withAssist,
+  type Assist,
   type GameSetup,
   type GameState,
 } from '../game/game'
@@ -87,6 +91,15 @@ export function useGame(setup: GameSetup) {
     resign() {
       const resignedAt = Date.now()
       setGame((current) => resign(current, resignedAt))
+    },
+    canUndo: undoPly(game) !== null,
+    undo() {
+      const undoneAt = Date.now()
+      setGame((current) => undo(current, undoneAt))
+      setEngineFailed(false)
+    },
+    addAssist(assist: Assist) {
+      setGame((current) => withAssist(current, assist))
     },
     retryEngine() {
       const resumedAt = Date.now()

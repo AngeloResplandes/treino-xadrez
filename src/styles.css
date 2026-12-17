@@ -258,7 +258,7 @@ button.danger {
 }
 
 .table {
-  width: min(100%, calc(100dvh - 232px));
+  width: min(100%, calc(100dvh - 264px));
 }
 
 .board {
@@ -342,13 +342,19 @@ button.danger {
 }
 
 .actions {
-  display: flex;
+  display: grid;
   gap: 8px;
+  grid-template-columns: repeat(4, 1fr);
   padding: 8px;
 }
 
 .actions button {
-  flex: 1 1 auto;
+  padding: 0 4px;
+  font-size: 0.875rem;
+}
+
+.actions .wide {
+  grid-column: span 2;
 }
 
 .promotion {

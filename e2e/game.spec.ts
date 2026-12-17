@@ -5,6 +5,7 @@ const MODEL = '**/engines/maia3-5m.fp16.onnx'
 
 const square = (page: Page, name: string) => page.locator(`[data-square="${name}"]`)
 const moves = (page: Page) => page.getByRole('list', { name: 'Lances' }).getByRole('button')
+const arrow = (page: Page) => page.locator('marker[id*="arrowhead"]')
 
 // A biblioteca do tabuleiro também cria um elemento com role=status, fora do painel.
 const result = (page: Page) => page.getByRole('complementary').getByRole('status')
@@ -158,4 +159,52 @@ test('o diagnóstico mede o Maia-3', async ({ page }) => {
   await page.goto('/#diagnostico')
   await page.getByRole('button', { name: 'Medir' }).click()
   await expect(page.getByRole('status')).toContainText('Lance mediano', { timeout: 30_000 })
+})
+
+test('a dica mostra a peça e depois o lance, e some ao jogar', async ({ page }) => {
+  await start(page)
+  await page.getByRole('button', { name: 'Dica' }).click()
+  await page.getByRole('button', { name: 'Ver lance' }).click()
+  await expect(arrow(page)).toHaveCount(1)
+  await tapMove(page, 'a2', 'a3')
+  await expect(arrow(page)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Dica' })).toBeVisible()
+})
+
+test('a dica que falha não interrompe a partida', async ({ page }) => {
+  await page.route(ENGINE, (route) => route.abort())
+  await start(page)
+  await page.getByRole('button', { name: 'Dica' }).click()
+  await expect(page.getByRole('alert')).toContainText('Não foi possível calcular a dica')
+  await tapMove(page, 'e2', 'e4')
+  await expect(moves(page)).toHaveCount(2)
+})
+
+test('desfaz com o bot pensando e depois da resposta', async ({ page }) => {
+  await start(page)
+  await expect(page.getByRole('button', { name: 'Desfazer' })).toBeDisabled()
+  await tapMove(page, 'a2', 'a3')
+  await page.getByRole('button', { name: 'Desfazer' }).click()
+  await expect(moves(page)).toHaveCount(0)
+  await page.waitForTimeout(3_000) // a resposta cancelada não pode aparecer
+  await expect(moves(page)).toHaveCount(0)
+  await tapMove(page, 'b2', 'b3')
+  await expect(moves(page)).toHaveCount(2)
+  await page.getByRole('button', { name: 'Desfazer' }).click()
+  await expect(moves(page)).toHaveCount(0)
+})
+
+test('desfazer reabre a partida perdida e marca a ajuda', async ({ page }) => {
+  await scriptEngine(page, ['e7e5', 'd8h4'])
+  await start(page)
+  await tapMove(page, 'f2', 'f3')
+  await expect(moves(page)).toHaveCount(2)
+  await tapMove(page, 'g2', 'g4')
+  await expect(result(page)).toContainText('Você perdeu por xeque-mate')
+  await page.getByRole('button', { name: 'Desfazer' }).click()
+  await expect(result(page)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Desistir' }).click()
+  await page.getByRole('button', { name: 'Confirmar' }).click()
+  await expect(result(page)).toContainText('por desistência, com ajuda')
+  await expect(page.getByRole('button', { name: 'Desfazer' })).toBeDisabled()
 })
