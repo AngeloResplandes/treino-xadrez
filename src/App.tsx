@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import type { GameSetup } from './game/game'
 import { createGame, type SavedGame } from './game/savedGame'
+import { AnalysisScreen } from './ui/AnalysisScreen'
 import { Diagnostics } from './ui/Diagnostics'
 import { GameRoute } from './ui/GameRoute'
 import { HistoryScreen } from './ui/HistoryScreen'
 import { Nav } from './ui/Nav'
-import { NotFound } from './ui/NotFound'
 import { navigate, paths, useRoute } from './ui/route'
 import { SetupScreen } from './ui/SetupScreen'
 
@@ -38,8 +38,8 @@ export function App() {
         return <HistoryScreen />
       case 'home':
         return <SetupScreen onStart={start} />
-      default:
-        return <NotFound />
+      case 'analysis':
+        return <AnalysisScreen id={route.id} />
     }
   }
 

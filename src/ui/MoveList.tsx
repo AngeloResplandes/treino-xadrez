@@ -1,9 +1,15 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import type { MoveRecord } from '../game/game'
 
-type MoveListProps = { moves: MoveRecord[]; ply: number; onSelect: (ply: number) => void }
+type MoveListProps = {
+  moves: MoveRecord[]
+  ply: number
+  onSelect: (ply: number) => void
+  /** Classificação ao lado de cada lance, na análise. */
+  marks?: ReactNode[]
+}
 
-export function MoveList({ moves, ply, onSelect }: MoveListProps) {
+export function MoveList({ moves, ply, onSelect, marks }: MoveListProps) {
   const list = useRef<HTMLOListElement>(null)
 
   // Rola só a lista. scrollIntoView também rolaria a página no celular.
@@ -23,6 +29,7 @@ export function MoveList({ moves, ply, onSelect }: MoveListProps) {
           {index % 2 === 0 && <span className="number">{index / 2 + 1}.</span>}
           <button aria-current={index + 1 === ply ? 'step' : undefined} onClick={() => onSelect(index + 1)}>
             {san}
+            {marks?.[index]}
           </button>
         </li>
       ))}

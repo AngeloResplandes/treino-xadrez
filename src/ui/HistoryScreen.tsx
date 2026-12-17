@@ -80,11 +80,9 @@ function HistoryItem({ game, onDelete }: { game: SavedGame; onDelete: () => void
         <small>{DATE.format(game.startedAt)}</small>
       </div>
       <div className="item-actions">
-        {!result && (
-          <a className="button" href={paths.game(game.id)}>
-            Continuar
-          </a>
-        )}
+        <a className="button" href={result ? paths.analysis(game.id) : paths.game(game.id)}>
+          {result ? 'Analisar' : 'Continuar'}
+        </a>
         <button onClick={() => download(game)}>PGN</button>
         <ConfirmButton label="Apagar" question="Confirmar" onConfirm={onDelete} />
       </div>

@@ -15,6 +15,7 @@ import { useGame } from './useGame'
 import { useHint } from './useHint'
 import { usePreference } from './usePreference'
 import { useSound } from './useSound'
+import { useViewedPly } from './useViewedPly'
 
 type GameScreenProps = { initial: SavedGame; onRematch: () => void; onExit: () => void }
 
@@ -22,24 +23,11 @@ export function GameScreen({ initial, onRematch, onExit }: GameScreenProps) {
   const { game, engineFailed, botThinking, canUndo, timeLeft, move, undo, addAssist, resign, retryEngine } = useGame(initial)
   const saveFailed = useAutosave(initial, game)
   const [orientation, setOrientation] = useState<Color>(initial.playerColor)
-  const [viewedPly, setViewedPly] = useState<number | null>(null)
   const [confirmingResign, setConfirmingResign] = useState(false)
 
   const bot = botById(initial.botId)
   const lastPly = game.moves.length
-  const ply = viewedPly ?? lastPly
-  const isLive = ply === lastPly
-  const view = (next: number) => setViewedPly(next >= lastPly ? null : Math.max(0, next))
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'ArrowLeft') view(ply - 1)
-      if (event.key === 'ArrowRight') view(ply + 1)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  })
-
+  const { ply, view, isLive } = useViewedPly(lastPly)
   const result = resultLabel(game)
   const canMove = isLive && !result && !botThinking && !engineFailed
   const lastSan = game.moves.at(-1)?.san
@@ -64,7 +52,7 @@ export function GameScreen({ initial, onRematch, onExit }: GameScreenProps) {
   }
 
   const takeBack = () => {
-    setViewedPly(null)
+    view(lastPly)
     setConfirmingResign(false)
     undo()
   }
@@ -136,6 +124,11 @@ export function GameScreen({ initial, onRematch, onExit }: GameScreenProps) {
             <button className="primary" onClick={onRematch}>
               Revanche
             </button>
+            {lastPly > 0 && !saveFailed && (
+              <a className="button" href={paths.analysis(initial.id)}>
+                Analisar
+              </a>
+            )}
             <button onClick={onExit}>Trocar de bot</button>
           </div>
         )}

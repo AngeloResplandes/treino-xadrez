@@ -587,6 +587,122 @@ select {
   background: rgb(0 0 0 / 0.6);
 }
 
+/* Análise */
+.accuracy strong {
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.status progress {
+  width: 100%;
+  accent-color: var(--primary);
+}
+
+.verdict {
+  min-height: 100px;
+  padding: 4px 12px;
+}
+
+.verdict p {
+  margin: 4px 0;
+  line-height: 1.4;
+}
+
+.mark {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #111;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.moves .mark {
+  margin-left: 4px;
+}
+
+.mark.inaccuracy {
+  background: #e3b130;
+}
+
+.mark.mistake,
+.graph .mistake {
+  background: #e8802b;
+}
+
+.mark.blunder,
+.graph .blunder {
+  background: #e5534b;
+}
+
+.graph {
+  position: relative;
+  height: 88px;
+  margin: 8px 12px;
+  background: #403d39;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.graph svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.graph polygon {
+  fill: #fff;
+}
+
+.graph line {
+  stroke: #8b8987;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.graph span {
+  position: absolute;
+  pointer-events: none;
+}
+
+.graph .cursor {
+  inset: 0 auto;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--primary);
+}
+
+.graph .dot {
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border: 1px solid #262421;
+  border-radius: 50%;
+}
+
+.graph figcaption {
+  position: absolute;
+  top: 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #262421;
+  font-size: 0.75rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.graph .at-left {
+  left: 4px;
+}
+
+.graph .at-right {
+  right: 4px;
+}
+
 /* Partida no computador */
 @media (min-width: 1024px) {
   .game {

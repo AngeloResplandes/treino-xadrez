@@ -1,4 +1,13 @@
+import type { AnalysedPosition } from '../analysis/review'
 import type { SavedGame } from '../game/savedGame'
+
+export type SavedAnalysis = {
+  gameId: string
+  version: 1
+  /** Lances analisados, para reconhecer quando a partida mudou. */
+  moves: string
+  positions: AnalysedPosition[]
+}
 
 const NAME = 'treino-xadrez'
 const VERSION = 1
@@ -75,3 +84,10 @@ export async function deleteAllGames(): Promise<void> {
     return store('games').clear()
   })
 }
+
+export async function saveAnalysis(analysis: SavedAnalysis): Promise<void> {
+  await run('readwrite', (store) => store('analyses').put(analysis))
+}
+
+export const getAnalysis = (gameId: string): Promise<SavedAnalysis | undefined> =>
+  run('readonly', (store) => store('analyses').get(gameId))
