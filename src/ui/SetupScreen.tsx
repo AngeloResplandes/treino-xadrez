@@ -1,0 +1,86 @@
+import { useState } from 'react'
+import { BOTS, ratingLabel, TIERS, type BotTier } from '../bots/catalog'
+import { TIME_CONTROLS, type GameSetup, type TimeControlId } from '../game/game'
+import { Avatar } from './Avatar'
+
+type ColorChoice = 'w' | 'b' | 'random'
+
+const COLORS: { id: ColorChoice; label: string }[] = [
+  { id: 'w', label: 'Brancas' },
+  { id: 'random', label: 'Sorteio' },
+  { id: 'b', label: 'Pretas' },
+]
+
+const TIMES = Object.entries(TIME_CONTROLS).map(([id, control]) => ({
+  id: id as TimeControlId,
+  label: control?.label ?? 'Sem relógio',
+}))
+
+export function SetupScreen({ onStart }: { onStart: (setup: GameSetup) => void }) {
+  const [botId, setBotId] = useState(BOTS[0].id)
+  const [color, setColor] = useState<ColorChoice>('w')
+  const [timeControl, setTimeControl] = useState<TimeControlId>('none')
+
+  const start = () => {
+    const playerColor = color === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : color
+    onStart({ botId, playerColor, timeControl })
+  }
+
+  return (
+    <main className="setup">
+      <h1>Jogue contra um bot</h1>
+      {(Object.keys(TIERS) as BotTier[])
+        .filter((tier) => BOTS.some((bot) => bot.tier === tier))
+        .map((tier) => (
+          <fieldset key={tier} className="panel">
+            <legend style={{ color: TIERS[tier].color }}>
+              {TIERS[tier].label} <small>{TIERS[tier].range}</small>
+            </legend>
+            <div className="bots">
+              {BOTS.filter((bot) => bot.tier === tier).map((bot) => (
+                <label key={bot.id} className="bot">
+                  <input type="radio" name="bot" checked={bot.id === botId} onChange={() => setBotId(bot.id)} />
+                  <Avatar bot={bot} />
+                  <span>
+                    <strong>{bot.name}</strong> {ratingLabel(bot)}
+                    <small>{bot.tagline}</small>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+      <Choice legend="Suas peças" name="color" options={COLORS} value={color} onChange={setColor} />
+      <Choice legend="Tempo" name="time" options={TIMES} value={timeControl} onChange={setTimeControl} />
+      <div className="start">
+        <button className="primary" onClick={start}>
+          Jogar
+        </button>
+      </div>
+    </main>
+  )
+}
+
+type ChoiceProps<T extends string> = {
+  legend: string
+  name: string
+  options: { id: T; label: string }[]
+  value: T
+  onChange: (value: T) => void
+}
+
+function Choice<T extends string>({ legend, name, options, value, onChange }: ChoiceProps<T>) {
+  return (
+    <fieldset className="panel">
+      <legend>{legend}</legend>
+      <div className="options">
+        {options.map((option) => (
+          <label key={option.id} className="option">
+            <input type="radio" name={name} checked={option.id === value} onChange={() => onChange(option.id)} />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
