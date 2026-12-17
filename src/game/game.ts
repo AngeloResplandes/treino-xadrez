@@ -23,7 +23,13 @@ export type GameResult = { winner: Color | null; reason: ResultReason }
 
 export type MoveRecord = { uci: string; san: string; fen: string; clock: Clock | null }
 
-export type GameSetup = { botId: string; playerColor: Color; timeControl: TimeControlId }
+export type GameSetup = {
+  botId: string
+  playerColor: Color
+  timeControl: TimeControlId
+  /** Joga com o Stockfish no lugar do Maia-3, quando ele não carrega. */
+  stockfishFallback?: boolean
+}
 
 export type GameState = GameSetup & { moves: MoveRecord[]; clock: Clock | null; result: GameResult | null }
 
@@ -61,9 +67,9 @@ export function checkedKing(fen: string): Square | null {
 }
 
 /** Refaz a partida desde o início, porque a repetição tripla depende do histórico. */
-function replay(moves: MoveRecord[]): Chess {
+function replay(moves: string[]): Chess {
   const chess = new Chess()
-  for (const { uci } of moves) chess.move(uci)
+  for (const uci of moves) chess.move(uci)
   return chess
 }
 
@@ -82,7 +88,7 @@ export function playMove(game: GameState, uci: string, now: number): GameState {
   if (timed.result || !isLegal(currentFen(game), uci)) return timed
 
   const mover = turn(game)
-  const chess = replay(game.moves)
+  const chess = replay(game.moves.map((move) => move.uci))
   const { san } = chess.move(uci)
   const increment = TIME_CONTROLS[game.timeControl]?.incrementMs ?? 0
   const moved = game.clock && afterMove(game.clock, mover, increment, now)
@@ -90,6 +96,9 @@ export function playMove(game: GameState, uci: string, now: number): GameState {
   const clock = moved && result ? pause(moved, now) : moved
   return { ...game, moves: [...game.moves, { uci, san, fen: chess.fen(), clock }], clock, result }
 }
+
+/** Diz se o lance levaria a partida ao empate por repetição tripla. */
+export const repeatsPosition = (moves: string[], uci: string): boolean => replay([...moves, uci]).isThreefoldRepetition()
 
 export function resign(game: GameState, now: number): GameState {
   if (game.result) return game

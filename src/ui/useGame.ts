@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { chooseMove, replyDelayMs, type Engines } from '../bots/chooseMove'
-import { StockfishClient } from '../engines/stockfish'
+import { chooseMove, replyDelayMs } from '../bots/chooseMove'
+import { engines } from '../engines'
 import { opposite, remaining, type Color } from '../game/clock'
 import {
   checkFlag,
@@ -15,8 +15,6 @@ import {
   type GameState,
 } from '../game/game'
 
-const engines: Engines = { stockfish: new StockfishClient() }
-
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 async function botMove(game: GameState, signal: AbortSignal): Promise<string> {
@@ -27,6 +25,7 @@ async function botMove(game: GameState, signal: AbortSignal): Promise<string> {
     fen: currentFen(game),
     moves: game.moves.map((move) => move.uci),
     remainingMs,
+    stockfishFallback: game.stockfishFallback,
     signal,
   }
   const [reply] = await Promise.all([chooseMove(request, engines), wait(replyDelayMs(remainingMs))])

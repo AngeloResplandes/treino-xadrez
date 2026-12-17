@@ -8,6 +8,7 @@ import {
   newGame,
   pauseGame,
   playMove,
+  repeatsPosition,
   resign,
   resultOf,
   resumeGame,
@@ -67,6 +68,12 @@ describe('fim de jogo', () => {
   it('repetição tripla', () => {
     const game = play(start(), 'g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1 f6g8')
     expect(game.result).toEqual({ winner: null, reason: 'repetition' })
+  })
+
+  it('prevê a repetição antes do lance', () => {
+    const moves = 'g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1'.split(' ')
+    expect(repeatsPosition(moves, 'f6g8')).toBe(true)
+    expect(repeatsPosition(moves, 'e7e5')).toBe(false)
   })
 
   it('material insuficiente e 50 lances', () => {

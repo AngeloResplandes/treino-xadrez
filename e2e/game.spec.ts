@@ -94,7 +94,7 @@ test('desiste e pede revanche', async ({ page }) => {
 test('pausa quando o motor falha e continua ao tentar de novo', async ({ page }) => {
   await page.route(ENGINE, (route) => route.abort())
   await start(page, { time: '5 min' })
-  await tapMove(page, 'e2', 'e4')
+  await tapMove(page, 'a2', 'a3') // fora do repertório, para exigir o motor
   await expect(page.getByRole('alert')).toContainText('O relógio está pausado')
   await page.unroute(ENGINE)
   await page.getByRole('button', { name: 'Tentar de novo' }).click()

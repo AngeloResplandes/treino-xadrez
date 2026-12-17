@@ -1,6 +1,10 @@
 import { readFile } from 'node:fs/promises'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { BOTS } from '../../bots/catalog'
+import { chooseMove } from '../../bots/chooseMove'
+import { currentFen, newGame, playMove, turn } from '../../game/game'
 import { decodePolicy, encodeBoard } from './encoding'
+import type { PolicyRequest } from './client'
 import { createPredict, type Predict } from './session'
 
 type ReferenceCase = { fen: string; rating: number; win: number; moves: Record<string, number> }
@@ -15,7 +19,7 @@ beforeAll(async () => {
   predict = await createPredict(new Uint8Array(runtime).buffer, new Uint8Array(model))
 }, 30_000)
 
-const policy = async ({ fen, rating }: { fen: string; rating: number }) => {
+const policy = async ({ fen, rating }: PolicyRequest) => {
   const { moveLogits, valueLogits } = await predict(encodeBoard(fen), rating)
   return decodePolicy(fen, moveLogits, valueLogits)
 }
@@ -32,4 +36,28 @@ describe('Maia-3 no navegador', () => {
       }
     }
   }, 30_000)
+
+  it('todos os bots de Maia-3 terminam partidas sem lance ilegal', async () => {
+    const engines = { maia: { policy }, stockfish: { bestMove: () => Promise.reject(new Error('não deveria ser usado')) } }
+    const bots = BOTS.filter((bot) => bot.engine.kind === 'maia')
+    for (let index = 0; index < bots.length; index += 2) {
+      const [white, black] = [bots[index].id, bots[index + 1].id]
+      let game = newGame({ botId: white, playerColor: 'b', timeControl: 'none' })
+      while (!game.result) {
+        const plies = game.moves.length
+        const { move } = await chooseMove(
+          {
+            botId: turn(game) === 'w' ? white : black,
+            fen: currentFen(game),
+            moves: game.moves.map((played) => played.uci),
+            remainingMs: null,
+            signal: new AbortController().signal,
+          },
+          engines,
+        )
+        game = playMove(game, move, 0)
+        expect(game.moves, `${move} em ${currentFen(game)}`).toHaveLength(plies + 1)
+      }
+    }
+  }, 300_000)
 })
