@@ -13,6 +13,9 @@ import {
   resultOf,
   resumeGame,
   turn,
+  undo,
+  undoPly,
+  withAssist,
   type GameState,
   type TimeControlId,
 } from './game'
@@ -110,5 +113,44 @@ describe('tempo', () => {
     const paused = pauseGame(play(start('5+0'), 'e2e4'), 1_000)
     expect(checkFlag(paused, 999_999)).toBe(paused)
     expect(resumeGame(paused, 5_000).clock).toMatchObject({ b: 299_000, running: 'b', since: 5_000 })
+  })
+})
+
+describe('desfazer', () => {
+  it('volta à vez do jogador, com ou sem a resposta do bot', () => {
+    const afterReply = play(start(), 'e2e4 e7e5 g1f3 b8c6')
+    expect(undo(afterReply, 0).moves.map((move) => move.uci)).toEqual(['e2e4', 'e7e5'])
+    const botThinking = play(start(), 'e2e4 e7e5 g1f3')
+    expect(undo(botThinking, 0).moves.map((move) => move.uci)).toEqual(['e2e4', 'e7e5'])
+  })
+
+  it('não desfaz antes do primeiro lance do jogador', () => {
+    expect(undoPly(start())).toBeNull()
+    const black = play({ ...start(), playerColor: 'b' }, 'e2e4')
+    expect(undo(black, 0)).toBe(black)
+    expect(undoPly(play(black, 'e7e5'))).toBe(1)
+  })
+
+  it('restaura os relógios daquele momento', () => {
+    const opening = playMove(playMove(start('5+0'), 'e2e4', 0), 'e7e5', 10_000)
+    const later = playMove(playMove(opening, 'g1f3', 40_000), 'b8c6', 45_000)
+    expect(undo(later, 90_000).clock).toEqual({ w: 300_000, b: 290_000, running: 'w', since: 90_000 })
+    expect(undo(opening, 90_000).clock).toEqual({ w: 300_000, b: 300_000, running: null, since: 0 })
+  })
+
+  it('reabre a partida terminada, menos depois da desistência', () => {
+    const mated = play(start(), 'f2f3 e7e5 g2g4 d8h4')
+    expect(undo(mated, 0)).toMatchObject({ result: null, assists: ['undo'] })
+    const resigned = resign(play(start(), 'e2e4 e7e5'), 0)
+    expect(undo(resigned, 0)).toBe(resigned)
+  })
+})
+
+describe('ajudas', () => {
+  it('registra cada ajuda uma vez e ignora as usadas depois do fim', () => {
+    const helped = withAssist(withAssist(start(), 'hint'), 'hint')
+    expect(helped.assists).toEqual(['hint'])
+    const over = play(start(), 'f2f3 e7e5 g2g4 d8h4')
+    expect(withAssist(over, 'evaluation')).toBe(over)
   })
 })

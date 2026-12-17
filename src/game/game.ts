@@ -31,13 +31,21 @@ export type GameSetup = {
   stockfishFallback?: boolean
 }
 
-export type GameState = GameSetup & { moves: MoveRecord[]; clock: Clock | null; result: GameResult | null }
+/** Ajudas que separam a partida no placar. */
+export type Assist = 'hint' | 'undo' | 'evaluation'
+
+export type GameState = GameSetup & {
+  moves: MoveRecord[]
+  clock: Clock | null
+  result: GameResult | null
+  assists: Assist[]
+}
 
 export const START_FEN = new Chess().fen()
 
 export function newGame(setup: GameSetup): GameState {
   const control = TIME_CONTROLS[setup.timeControl]
-  return { ...setup, moves: [], clock: control && createClock(control.initialMs), result: null }
+  return { ...setup, moves: [], clock: control && createClock(control.initialMs), result: null, assists: [] }
 }
 
 export const fenAt = (game: GameState, ply: number): string => (ply === 0 ? START_FEN : game.moves[ply - 1].fen)
@@ -103,6 +111,30 @@ export const repeatsPosition = (moves: string[], uci: string): boolean => replay
 export function resign(game: GameState, now: number): GameState {
   if (game.result) return game
   return finish(game, { winner: opposite(game.playerColor), reason: 'resignation' }, now)
+}
+
+/** Registra uma ajuda. Depois do fim, só desfazer conta, porque reabre a partida. */
+export function withAssist(game: GameState, assist: Assist): GameState {
+  if (game.assists.includes(assist) || (game.result && assist !== 'undo')) return game
+  return { ...game, assists: [...game.assists, assist] }
+}
+
+/** Quantos lances restam ao voltar à vez anterior do jogador, ou null quando não há o que desfazer. */
+export function undoPly(game: GameState): number | null {
+  if (game.result?.reason === 'resignation') return null
+  const ply = game.moves.length - (turn(game) === game.playerColor ? 2 : 1)
+  return ply >= 0 ? ply : null
+}
+
+/** Volta à vez anterior do jogador, com os relógios daquele momento. */
+export function undo(game: GameState, now: number): GameState {
+  const ply = undoPly(game)
+  if (ply === null) return game
+  const fresh = newGame(game)
+  const moves = game.moves.slice(0, ply)
+  const clock = moves.at(-1)?.clock ?? fresh.clock
+  const rewound = { ...game, moves, clock, result: null }
+  return withAssist(resumeGame(rewound, now), 'undo')
 }
 
 export function checkFlag(game: GameState, now: number): GameState {
