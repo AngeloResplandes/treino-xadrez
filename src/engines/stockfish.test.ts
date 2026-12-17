@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { EngineError, StockfishClient, type UciWorker } from './stockfish'
+import { EngineError } from './error'
+import { StockfishClient, type UciWorker } from './stockfish'
 
 const search = { moves: ['e2e4'], movetimeMs: 10, elo: 2075 }
 const never = new AbortController().signal

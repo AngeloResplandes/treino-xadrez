@@ -1,4 +1,5 @@
-import { EngineError, type Search } from '../engines/stockfish'
+import { EngineError } from '../engines/error'
+import type { Search } from '../engines/stockfish'
 import { isLegal } from '../game/game'
 import { botById } from './catalog'
 

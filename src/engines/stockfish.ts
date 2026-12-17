@@ -1,3 +1,5 @@
+import { EngineError } from './error'
+
 export type UciWorker = {
   postMessage(command: string): void
   terminate(): void
@@ -12,8 +14,6 @@ export type Search = {
   /** Limite de força, de 1320 a 3190. Null joga com força máxima. */
   elo: number | null
 }
-
-export class EngineError extends Error {}
 
 type Pending = { matches: (line: string) => boolean; resolve: (line: string) => void; reject: (error: Error) => void }
 
