@@ -48,6 +48,8 @@ Com temperatura 1 em todos, como previa a especificação, a ordem dos bots fico
 
 A correção ajudou entre Ana e Karina, mas a distância entre Nina e Ana não mudou, e os bots de Maia-3 continuam mais próximos entre si do que o rating indica. São amostras pequenas, com margem de erro grande. Elas comparam os bots entre si, e não com pessoas. A comparação com partidas reais do chess.com continua na etapa 5 e define os valores finais.
 
+**Resultado na execução** (60 partidas por duelo, somadas às 60 anteriores): Nina × Ana 400, Ana × Elisa 365 e Elisa × João 191 pontos de diferença.
+
 ## Arquivos
 
 | Arquivo | Responsabilidade |
@@ -88,7 +90,7 @@ Os trechos em `diff` podem ser aplicados com `git apply`.
 
 O modelo sempre joga de brancas. Com as pretas na vez, o tabuleiro é espelhado, as cores trocam e os lances também são espelhados. Um erro aqui não gera falha visível: o bot só joga mal. Por isso existe a comparação com o modelo oficial.
 
-- [ ] **Passo 1: guardar o plano e configurar o projeto**
+- [x] **Passo 1: guardar o plano e configurar o projeto**
 
 ```bash
 git add docs
@@ -172,12 +174,12 @@ if (!existing || !matches(existing)) {
 }
 ```
 
-- [ ] **Passo 2: instalar e baixar o modelo**
+- [x] **Passo 2: instalar e baixar o modelo**
 
 Comando: `npm install && npm run engines && ls -l public/engines`
 Esperado: `maia3-5m.fp16.onnx` com 10755531 bytes. Rodar de novo não baixa outra vez.
 
-- [ ] **Passo 3: escrever o teste da conversão**
+- [x] **Passo 3: escrever o teste da conversão**
 
 `src/engines/maia/encoding.test.ts`:
 
@@ -238,12 +240,12 @@ describe('decodePolicy', () => {
 })
 ```
 
-- [ ] **Passo 4: ver o teste falhar**
+- [x] **Passo 4: ver o teste falhar**
 
 Comando: `npm test`
 Esperado: FALHA, porque `./encoding` não existe.
 
-- [ ] **Passo 5: implementar a conversão**
+- [x] **Passo 5: implementar a conversão**
 
 `src/engines/maia/encoding.ts`:
 
@@ -311,12 +313,12 @@ function softmax(logits: number[]): number[] {
 }
 ```
 
-- [ ] **Passo 6: ver o teste passar**
+- [x] **Passo 6: ver o teste passar**
 
 Comando: `npm test`
 Esperado: 43 testes passam.
 
-- [ ] **Passo 7: executar o modelo e gerar a referência oficial**
+- [x] **Passo 7: executar o modelo e gerar a referência oficial**
 
 `src/engines/maia/session.ts`:
 
@@ -482,14 +484,14 @@ if __name__ == "__main__":
 Comando: `uv run tools/maia-reference/generate.py > src/engines/maia/reference.json`
 Esperado: 50 posições em JSON. O comando baixa o pacote oficial do GitHub, o PyTorch e o modelo original, em versões fixas, e os executa neste computador. Só é preciso rodá-lo uma vez, porque o resultado entra no repositório.
 
-- [ ] **Passo 8: comparar com o modelo oficial**
+- [x] **Passo 8: comparar com o modelo oficial**
 
 Comando: `npm run test:model`
 Esperado: 1 teste passa, com diferença de até 0,005 por probabilidade.
 
 **Ponto de decisão:** se a comparação falhar, pare. Não aumente a tolerância. Ou a conversão está errada, ou o arquivo ONNX de terceiros não equivale ao original.
 
-- [ ] **Passo 9: commit**
+- [x] **Passo 9: commit**
 
 ```bash
 git add -A
@@ -514,7 +516,7 @@ git commit -m "feat: conversão de posições e execução do Maia-3"
 
 O limite de espera do download conta o tempo **sem progresso**, e não o total. Assim, uma conexão lenta termina, e uma parada é detectada em 30 s.
 
-- [ ] **Passo 1: mover o erro comum**
+- [x] **Passo 1: mover o erro comum**
 
 `src/engines/error.ts`:
 
@@ -576,7 +578,7 @@ export class EngineError extends Error {}
 Comando: `npm test`
 Esperado: 43 testes passam.
 
-- [ ] **Passo 2: escrever o teste do cliente**
+- [x] **Passo 2: escrever o teste do cliente**
 
 `src/engines/maia/client.test.ts`:
 
@@ -692,12 +694,12 @@ describe('MaiaClient', () => {
 })
 ```
 
-- [ ] **Passo 3: ver o teste falhar**
+- [x] **Passo 3: ver o teste falhar**
 
 Comando: `npm test`
 Esperado: FALHA, porque `./client` não existe.
 
-- [ ] **Passo 4: implementar mensagens, worker e cliente**
+- [x] **Passo 4: implementar mensagens, worker e cliente**
 
 `src/engines/maia/protocol.ts`:
 
@@ -898,12 +900,12 @@ import { StockfishClient } from './stockfish'
 export const engines = { stockfish: new StockfishClient(), maia: new MaiaClient() }
 ```
 
-- [ ] **Passo 5: ver o teste passar**
+- [x] **Passo 5: ver o teste passar**
 
 Comando: `npm test && npx tsc --noEmit`
 Esperado: 48 testes passam, sem erros de tipo.
 
-- [ ] **Passo 6: commit**
+- [x] **Passo 6: commit**
 
 ```bash
 git add src
@@ -922,7 +924,7 @@ git commit -m "feat: worker e cliente do Maia-3"
 - Consome: `engines.maia` da tarefa 2.
 - Produz: a página `#diagnostico`.
 
-- [ ] **Passo 1: criar a página de medição**
+- [x] **Passo 1: criar a página de medição**
 
 `src/ui/Diagnostics.tsx`:
 
@@ -1010,7 +1012,7 @@ export function Diagnostics() {
    return (
 ```
 
-- [ ] **Passo 2: conferir no computador**
+- [x] **Passo 2: conferir no computador**
 
 Comando: `npm run phone`
 Abra o endereço "Local", aceite o aviso de certificado, com `#diagnostico` no fim e toque em "Medir".
@@ -1018,7 +1020,7 @@ Esperado: três números, com o lance mediano bem abaixo de 1000 ms.
 
 **Ajuste feito na execução:** pela rede local, o plano usava `http://`. O WebKit roda JavaScript e WebAssembly cerca de 50 vezes mais devagar em páginas sem HTTPS: 1,6 s por lance, contra 33 ms com HTTPS no mesmo endereço. `tools/phone.mjs` serve o site com HTTPS, e a página de diagnóstico avisa quando ele falta.
 
-- [ ] **Passo 3: medir no celular**
+- [x] **Passo 3: medir no celular**
 
 Com o mesmo comando rodando, abra no celular o endereço "Network" com `#diagnostico` no fim, na mesma rede Wi-Fi. Meça duas vezes e anote modelo do aparelho, navegador e os três números na tabela abaixo.
 
@@ -1028,7 +1030,7 @@ Com o mesmo comando rodando, abra no celular o endereço "Network" com `#diagnos
 
 **Ponto de decisão:** siga se o lance mais lento ficar em até 1 s e o navegador não fechar a página. Se não, pare e reveja a abordagem com a pessoa responsável. As opções são o modelo menor, de 3M, ou Stockfish nos aparelhos que não aguentarem.
 
-- [ ] **Passo 4: commit**
+- [x] **Passo 4: commit**
 
 ```bash
 git add src docs
@@ -1056,7 +1058,7 @@ git commit -m "feat: página de diagnóstico do Maia-3"
 
 O modelo recebe só a posição atual e não enxerga repetições. Sem o tratamento em `maiaMove`, um bot ganhando poderia repetir lances até o empate.
 
-- [ ] **Passo 1: escrever os testes**
+- [x] **Passo 1: escrever os testes**
 
 `src/bots/openings.test.ts`:
 
@@ -1290,12 +1292,12 @@ describe('catálogo', () => {
    await page.getByRole('button', { name: 'Tentar de novo' }).click()
 ```
 
-- [ ] **Passo 2: ver os testes falharem**
+- [x] **Passo 2: ver os testes falharem**
 
 Comando: `npm test`
 Esperado: FALHA, porque `./openings` e `repeatsPosition` não existem.
 
-- [ ] **Passo 3: implementar repertórios e catálogo**
+- [x] **Passo 3: implementar repertórios e catálogo**
 
 `src/bots/openings.ts`:
 
@@ -1534,7 +1536,7 @@ export function stockfishFor(bot: Bot): StockfishEngine {
 }
 ```
 
-- [ ] **Passo 4: implementar a escolha do lance**
+- [x] **Passo 4: implementar a escolha do lance**
 
 Substitua `src/bots/chooseMove.ts`:
 
@@ -1714,12 +1716,12 @@ export function replyDelayMs(remainingMs: number | null, random = Math.random())
    const [reply] = await Promise.all([chooseMove(request, engines), wait(replyDelayMs(remainingMs))])
 ```
 
-- [ ] **Passo 5: ver os testes passarem**
+- [x] **Passo 5: ver os testes passarem**
 
 Comando: `npm test && npx tsc --noEmit`
 Esperado: 61 testes passam, sem erros de tipo.
 
-- [ ] **Passo 6: jogar partidas completas com o modelo real**
+- [x] **Passo 6: jogar partidas completas com o modelo real**
 
 `src/engines/maia/model.check.ts`:
 
@@ -1780,7 +1782,7 @@ Esperado: 61 testes passam, sem erros de tipo.
 Comando: `npm run test:model`
 Esperado: 2 testes passam em cerca de um minuto. Os 14 bots de Maia-3 terminam suas partidas sem lance ilegal.
 
-- [ ] **Passo 7: commit**
+- [x] **Passo 7: commit**
 
 ```bash
 git add src e2e
@@ -1800,7 +1802,7 @@ git commit -m "feat: 20 bots, repertórios e lances do Maia-3"
 - Consome: `Bot.look`, `stockfishFor`, `STOCKFISH_MIN_ELO`, `engines.maia.load` e `engines.maia.ready`.
 - Produz: `<LoadingScreen bot onReady onUseStockfish onExit />` e `<Avatar bot />` em SVG.
 
-- [ ] **Passo 1: escrever os testes de navegador**
+- [x] **Passo 1: escrever os testes de navegador**
 
 `e2e/game.spec.ts`:
 
@@ -1878,12 +1880,12 @@ git commit -m "feat: 20 bots, repertórios e lances do Maia-3"
 +})
 ```
 
-- [ ] **Passo 2: ver os testes falharem**
+- [x] **Passo 2: ver os testes falharem**
 
 Comando: `npm run e2e`
 Esperado: FALHA nos testes novos da tela de download e da escolha.
 
-- [ ] **Passo 3: desenhar os avatares**
+- [x] **Passo 3: desenhar os avatares**
 
 Substitua `src/ui/Avatar.tsx`:
 
@@ -1979,7 +1981,7 @@ function Robot({ look }: { look: BotLook }) {
 }
 ```
 
-- [ ] **Passo 4: refazer a tela de escolha**
+- [x] **Passo 4: refazer a tela de escolha**
 
 Substitua `src/ui/SetupScreen.tsx`:
 
@@ -2258,7 +2260,7 @@ function Choice<T extends string>({ legend, name, options, value, onChange }: Ch
    display: flex;
 ```
 
-- [ ] **Passo 5: criar a tela de download**
+- [x] **Passo 5: criar a tela de download**
 
 `src/ui/LoadingScreen.tsx`:
 
@@ -2407,12 +2409,12 @@ export function LoadingScreen({ bot, onReady, onUseStockfish, onExit }: LoadingS
          {time !== null && (
 ```
 
-- [ ] **Passo 6: ver tudo passar**
+- [x] **Passo 6: ver tudo passar**
 
 Comando: `npm test && npm run e2e`
 Esperado: 61 testes unitários e 52 de navegador passam (13 cenários em 4 combinações de tela e navegador).
 
-- [ ] **Passo 7: commit**
+- [x] **Passo 7: commit**
 
 ```bash
 git add src e2e
@@ -2431,7 +2433,7 @@ git commit -m "feat: escolha entre 20 bots, avatares e download do Maia-3"
 - Consome: todos os módulos de bot e motor.
 - Produz: `node tools/duel.mjs <mais fraco> <mais forte> [partidas]`, que a etapa 5 usa na calibração.
 
-- [ ] **Passo 1: criar a ferramenta de duelos**
+- [x] **Passo 1: criar a ferramenta de duelos**
 
 `tools/duel.mjs`:
 
@@ -2537,7 +2539,7 @@ stockfish.dispose()
 await vite.close()
 ```
 
-- [ ] **Passo 2: conferir a ordem de força**
+- [x] **Passo 2: conferir a ordem de força**
 
 ```bash
 node tools/duel.mjs nina ana 60
@@ -2553,7 +2555,7 @@ node tools/duel.mjs elisa joao 60
 
 Esperado: o segundo bot marca mais de 50% em cada duelo, com resultados próximos aos da tabela "Força dos bots". Cada comando leva alguns minutos. João × Karina fica para a etapa 5, porque a diferença indicada, de 50 pontos, é menor que a margem de erro de um duelo curto.
 
-- [ ] **Passo 3: atualizar o README**
+- [x] **Passo 3: atualizar o README**
 
 `README.md`:
 
@@ -2585,7 +2587,7 @@ Esperado: o segundo bot marca mais de 50% em cada duelo, com resultados próximo
 +AGPL-3.0. Inclui o modelo [Maia-3](https://github.com/CSSLab/maia3) (AGPL-3.0), da Universidade de Toronto, em uma [conversão para ONNX](https://huggingface.co/bqrio/maia3-onnx), o [Stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0), o [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause), o [react-chessboard](https://github.com/Clariity/react-chessboard) (MIT) e o [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT).
 ```
 
-- [ ] **Passo 4: verificar do zero**
+- [x] **Passo 4: verificar do zero**
 
 Comando: `rm -rf node_modules dist public/engines && npm ci && npm run engines && npm test && npm run test:model && npm run e2e`
 Esperado: 61 testes unitários, 2 com o modelo real e 52 de navegador passam.
@@ -2594,7 +2596,7 @@ Esperado: 61 testes unitários, 2 com o modelo real e 52 de navegador passam.
 
 Com `npm run phone`, jogue uma partida contra Nina e outra contra Elisa. Confira se o download mostra progresso, se os lances parecem humanos e se Nina é claramente mais fraca.
 
-- [ ] **Passo 6: commit**
+- [x] **Passo 6: commit**
 
 ```bash
 git add tools README.md

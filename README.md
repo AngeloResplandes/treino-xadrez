@@ -23,6 +23,16 @@ Abra o endereço "Network" no celular, na mesma rede Wi-Fi, e aceite o aviso de 
     npx playwright install chromium webkit
     npm run e2e
 
+Testes com o modelo Maia-3 real, que levam cerca de um minuto:
+
+    npm run test:model
+
+Comparar a força de dois bots:
+
+    node tools/duel.mjs ana elisa 100
+
+Medir o Maia-3 em um aparelho: abra o site com `#diagnostico` no fim do endereço.
+
 ## Documentação
 
 - Especificação: `docs/superpowers/specs/2026-12-17-chess-pve-design.md`
@@ -30,4 +40,4 @@ Abra o endereço "Network" no celular, na mesma rede Wi-Fi, e aceite o aviso de 
 
 ## Licença
 
-AGPL-3.0. Inclui o [Stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0), o [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause) e o [react-chessboard](https://github.com/Clariity/react-chessboard) (MIT).
+AGPL-3.0. Inclui o modelo [Maia-3](https://github.com/CSSLab/maia3) (AGPL-3.0), da Universidade de Toronto, em uma [conversão para ONNX](https://huggingface.co/bqrio/maia3-onnx), o [Stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0), o [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause), o [react-chessboard](https://github.com/Clariity/react-chessboard) (MIT) e o [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT).
