@@ -11,6 +11,7 @@ import { useEvaluation } from './useEvaluation'
 import { useGame } from './useGame'
 import { useHint } from './useHint'
 import { usePreference } from './usePreference'
+import { useSound } from './useSound'
 
 type GameScreenProps = { setup: GameSetup; onRematch: () => void; onExit: () => void }
 
@@ -45,6 +46,8 @@ export function GameScreen({ setup, onRematch, onExit }: GameScreenProps) {
 
   const [showEvaluation, toggleEvaluation] = usePreference('avaliacao', false)
   const evaluation = useEvaluation(uciMoves.slice(0, ply), fen, showEvaluation)
+  const [soundOn, toggleSound] = usePreference('som', true)
+  useSound(game, soundOn)
   const isOver = game.result !== null
   // Também marca a partida que volta a correr depois de desfazer o fim.
   useEffect(() => {
@@ -156,11 +159,12 @@ export function GameScreen({ setup, onRematch, onExit }: GameScreenProps) {
             </>
           ) : (
             <>
-              <button className="wide" onClick={() => setOrientation(opposite(orientation))}>
-                Girar
-              </button>
+              <button onClick={() => setOrientation(opposite(orientation))}>Girar</button>
               <button onClick={toggleEvaluation} aria-pressed={showEvaluation}>
                 Avaliação
+              </button>
+              <button onClick={toggleSound} aria-pressed={soundOn}>
+                Som
               </button>
               <button onClick={() => setConfirmingResign(true)} disabled={result !== null}>
                 Desistir

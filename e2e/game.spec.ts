@@ -240,3 +240,27 @@ test('a barra mostra o resultado do mate', async ({ page }) => {
   await expect(evaluation(page)).toHaveAccessibleName('Avaliação: 0–1')
   await expect(result(page)).not.toContainText('com ajuda') // ligada só depois do fim
 })
+
+test('toca som nos lances dos dois lados e fica guardado desligado', async ({ page }) => {
+  await page.addInitScript(() => {
+    const start = OscillatorNode.prototype.start
+    OscillatorNode.prototype.start = function (...args) {
+      document.documentElement.dataset.notes = String(Number(document.documentElement.dataset.notes ?? 0) + 1)
+      start.apply(this, args)
+    }
+  })
+  const notes = () => page.evaluate(() => Number(document.documentElement.dataset.notes ?? 0))
+  await start(page)
+  await tapMove(page, 'a2', 'a3')
+  await expect(moves(page)).toHaveCount(2)
+  await expect.poll(notes).toBe(2)
+  await page.getByRole('button', { name: 'Desfazer' }).click()
+  expect(await notes()).toBe(2)
+  await page.getByRole('button', { name: 'Som' }).click()
+  await page.reload()
+  await start(page)
+  await expect(page.getByRole('button', { name: 'Som' })).toHaveAttribute('aria-pressed', 'false')
+  await tapMove(page, 'a2', 'a3')
+  await expect(moves(page)).toHaveCount(2)
+  expect(await notes()).toBe(0)
+})
