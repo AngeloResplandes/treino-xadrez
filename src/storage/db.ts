@@ -61,3 +61,17 @@ export async function listGames(): Promise<SavedGame[]> {
   const games: SavedGame[] = await run('readonly', (store) => store('games').getAll())
   return games.sort((a, b) => b.startedAt - a.startedAt)
 }
+
+export async function deleteGame(id: string): Promise<void> {
+  await run('readwrite', (store) => {
+    store('analyses').delete(id)
+    return store('games').delete(id)
+  })
+}
+
+export async function deleteAllGames(): Promise<void> {
+  await run('readwrite', (store) => {
+    store('analyses').clear()
+    return store('games').clear()
+  })
+}

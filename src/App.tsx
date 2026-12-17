@@ -3,6 +3,7 @@ import type { GameSetup } from './game/game'
 import { createGame, type SavedGame } from './game/savedGame'
 import { Diagnostics } from './ui/Diagnostics'
 import { GameRoute } from './ui/GameRoute'
+import { HistoryScreen } from './ui/HistoryScreen'
 import { Nav } from './ui/Nav'
 import { NotFound } from './ui/NotFound'
 import { navigate, paths, useRoute } from './ui/route'
@@ -33,6 +34,8 @@ export function App() {
         return <Diagnostics />
       case 'game':
         return <GameRoute id={route.id} started={started} onStart={start} />
+      case 'history':
+        return <HistoryScreen />
       case 'home':
         return <SetupScreen onStart={start} />
       default:

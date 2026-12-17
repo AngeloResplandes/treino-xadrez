@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { botById, BOTS, ratingLabel, TIERS, type BotTier } from '../bots/catalog'
 import { TIME_CONTROLS, turn, type GameSetup, type TimeControlId } from '../game/game'
 import type { SavedGame } from '../game/savedGame'
+import { scoreAgainst, type Tally } from '../game/score'
 import { listGames } from '../storage/db'
 import { Avatar } from './Avatar'
 import { paths } from './route'
+import { useChoice } from './usePreference'
 import { useSaved } from './useSaved'
 
 type ColorChoice = 'w' | 'b' | 'random'
@@ -22,8 +24,8 @@ const TIMES = Object.entries(TIME_CONTROLS).map(([id, control]) => ({
 
 export function SetupScreen({ onStart }: { onStart: (setup: GameSetup) => void }) {
   const [botId, setBotId] = useState('ana')
-  const [color, setColor] = useState<ColorChoice>('w')
-  const [timeControl, setTimeControl] = useState<TimeControlId>('none')
+  const [color, setColor] = useChoice('cor', COLORS.map(({ id }) => id), 'w')
+  const [timeControl, setTimeControl] = useChoice('tempo', TIMES.map(({ id }) => id), 'none')
   const selected = botById(botId)
   const games = useSaved(listGames, 'games')
   const unfinished = games?.find((game) => !game.result)
@@ -44,6 +46,7 @@ export function SetupScreen({ onStart }: { onStart: (setup: GameSetup) => void }
             {selected.name} <small>{ratingLabel(selected)}</small>
           </h2>
           <p>{selected.tagline}</p>
+          <p className="score">{scoreLabel(scoreAgainst(games ?? [], botId))}</p>
         </div>
       </section>
       <div className="tiers">
@@ -77,6 +80,17 @@ export function SetupScreen({ onStart }: { onStart: (setup: GameSetup) => void }
       </div>
     </main>
   )
+}
+
+const tally = ({ wins, draws, losses }: Tally) =>
+  `${wins} ${wins === 1 ? 'vitória' : 'vitórias'}, ${draws} ${draws === 1 ? 'empate' : 'empates'}, ${losses} ${losses === 1 ? 'derrota' : 'derrotas'}`
+
+function scoreLabel({ clean, assisted }: { clean: Tally; assisted: Tally }): string {
+  const played = ({ wins, draws, losses }: Tally) => wins + draws + losses > 0
+  if (!played(clean) && !played(assisted)) return 'Vocês ainda não jogaram.'
+  return [played(clean) && `Placar: ${tally(clean)}.`, played(assisted) && `Com ajuda: ${tally(assisted)}.`]
+    .filter(Boolean)
+    .join(' ')
 }
 
 function ContinueGame({ game }: { game: SavedGame }) {

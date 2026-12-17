@@ -1,6 +1,9 @@
 import { paths, type Route } from './route'
 
-const LINKS = [{ name: 'home', href: paths.home, icon: '♞', label: 'Jogar' }]
+const LINKS = [
+  { name: 'home', href: paths.home, icon: '♞', label: 'Jogar' },
+  { name: 'history', href: paths.history, icon: '☰', label: 'Histórico' },
+]
 
 /** Coluna à esquerda no computador e barra no topo no celular, menos durante a partida. */
 export function Nav({ current }: { current: Route['name'] }) {
