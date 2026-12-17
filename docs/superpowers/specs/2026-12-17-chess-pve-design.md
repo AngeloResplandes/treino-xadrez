@@ -205,7 +205,7 @@ Telas (React)
 | `engines/maia` | Converter posição, executar o modelo e devolver probabilidades | `onnxruntime-web` |
 | `bots` | Catálogo, repertório e escolha do lance | `engines` |
 | `analysis` | Chance de vitória, classificação e precisão | `engines/stockfish` |
-| `storage` | Salvar e ler partidas, análises e preferências | IndexedDB |
+| `storage` | Salvar e ler partidas e análises | IndexedDB |
 | `ui` | Telas e componentes | Todos os anteriores |
 
 `game` e os cálculos de `analysis` são funções puras, testáveis sem navegador. As telas não falam diretamente com os workers.
@@ -245,7 +245,7 @@ A tela confere se a posição ainda é a mesma antes de aplicar a resposta. Resp
 
 - **Partida:** id, versão do formato, bot, cor, tempo, lances com relógio, resultado, motivo, datas e ajudas usadas.
 - **Análise:** id da partida, avaliação e classificação por lance, e precisão.
-- **Preferências:** som, barra de avaliação, última cor e último tempo.
+- **Preferências:** som, barra de avaliação, última cor e último tempo. Ficam no `localStorage`, que responde na hora e evita que a tela mude depois de aberta.
 
 Nenhum dado sai do navegador, e o site não usa rastreamento.
 
