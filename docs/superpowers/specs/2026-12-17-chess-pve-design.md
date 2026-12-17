@@ -111,6 +111,8 @@ O visual segue a linguagem do chess.com: fundo escuro, tabuleiro verde e creme, 
 
 Cores das faixas, conforme a imagem: verde, azul, amarelo, laranja, vermelho e roxo.
 
+Os endereços ficam depois de `#`, como `/#/historico`, para funcionar em qualquer hospedagem estática sem configuração. A partida usa `/#/partida/:id`.
+
 ### 4.1 Escolha do bot (`/`)
 
 Faixas em lista, cada uma com seus personagens. Ao tocar em um bot, aparecem nome, rating, frase e o placar contra ele. Abaixo ficam a cor (brancas, pretas ou sorteio), o tempo (sem relógio, 5 min, 10 min ou 15+10) e o botão "Jogar". Se houver partida em andamento, o topo mostra "Continuar partida".
@@ -147,7 +149,7 @@ Contraste AA nos textos, navegação por teclado, lances anunciados para leitore
 - **Relógio:** começa após o primeiro lance das brancas. É calculado pela diferença entre horários, e não pela contagem de ciclos, para não atrasar quando a aba fica em segundo plano.
 - **Página fechada:** a partida é recuperada. O relógio pausa enquanto ela está fechada.
 - **Desfazer:** volta à sua última vez de jogar, junto com os relógios daquele momento. Também cancela um lance que o bot esteja calculando. Pode ser usado depois do fim, exceto após desistência.
-- **Placar:** partidas com dica, desfazer ou barra de avaliação são marcadas "com ajuda" e ficam separadas no placar contra o bot.
+- **Placar:** partidas com dica, desfazer ou barra de avaliação são marcadas "com ajuda" e ficam separadas no placar contra o bot. Partidas jogadas com o Stockfish no lugar do Maia-3 ficam no histórico, mas não entram no placar.
 
 ## 6. Treino
 
@@ -244,7 +246,7 @@ A tela confere se a posição ainda é a mesma antes de aplicar a resposta. Resp
 ### 7.3 Dados salvos
 
 - **Partida:** id, versão do formato, bot, cor, tempo, lances com relógio, resultado, motivo, datas e ajudas usadas.
-- **Análise:** id da partida, avaliação e classificação por lance, e precisão.
+- **Análise:** id da partida, lances analisados, avaliação e continuação recomendada de cada posição. Classificação e precisão são calculadas ao abrir, para poderem mudar sem analisar tudo de novo.
 - **Preferências:** som, barra de avaliação, última cor e último tempo. Ficam no `localStorage`, que responde na hora e evita que a tela mude depois de aberta.
 
 Nenhum dado sai do navegador, e o site não usa rastreamento.
