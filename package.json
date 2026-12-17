@@ -5,17 +5,20 @@
   "type": "module",
   "license": "AGPL-3.0-only",
   "scripts": {
-    "engines": "node scripts/copy-engines.mjs",
+    "engines": "node scripts/copy-engines.mjs && node scripts/fetch-maia.mjs",
     "predev": "npm run engines",
     "dev": "vite",
     "prebuild": "npm run engines",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "vitest run --project unit",
+    "pretest:model": "npm run engines",
+    "test:model": "vitest run --project model",
     "e2e": "playwright test"
   },
   "dependencies": {
     "chess.js": "1.4.0",
+    "onnxruntime-web": "1.31.1",
     "react": "19.3.1",
     "react-chessboard": "5.12.4",
     "react-dom": "19.3.1",
