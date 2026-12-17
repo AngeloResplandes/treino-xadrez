@@ -89,11 +89,12 @@ describe('StockfishClient', () => {
     const { worker, sent } = fakeWorker((reply) => {
       reply('info depth 1 seldepth 2 score cp 80 nodes 20 pv e7e5')
       reply('info depth 9 score cp 999 lowerbound nodes 900')
-      reply('info depth 10 seldepth 14 score cp 35 nodes 999 pv c7c5')
+      reply('info depth 10 seldepth 14 score cp 35 nodes 999 pv c7c5 g1f3 d7d6')
       reply('bestmove c7c5 ponder g1f3')
     })
-    const analysis = await new StockfishClient(() => worker).analyse({ moves: ['e2e4'], movetimeMs: 10 }, never)
-    expect(analysis).toEqual({ score: { kind: 'cp', value: -35 }, best: 'c7c5' })
+    const analysis = await new StockfishClient(() => worker).analyse({ moves: ['e2e4'], movetimeMs: 10, depth: 14 }, never)
+    expect(analysis).toEqual({ score: { kind: 'cp', value: -35 }, best: 'c7c5', line: ['c7c5', 'g1f3', 'd7d6'] })
+    expect(sent).toContain('go depth 14 movetime 10')
     expect(sent).toContain('setoption name UCI_LimitStrength value false')
   })
 

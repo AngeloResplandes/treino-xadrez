@@ -21,6 +21,13 @@ export type Analysis = {
   score: Score
   /** Melhor lance em UCI. */
   best: string
+  /** Continuação recomendada em UCI, começando pelo melhor lance. */
+  line: string[]
+}
+
+type AnalysisRequest = Omit<Search, 'elo'> & {
+  /** Para antes do tempo ao chegar a esta profundidade. */
+  depth?: number
 }
 
 type Pending = {
@@ -56,16 +63,21 @@ export class StockfishClient {
   }
 
   /** Avaliação em força máxima, para a dica e a barra. A partida não pode ter terminado na posição. */
-  analyse({ moves, movetimeMs }: Omit<Search, 'elo'>, signal: AbortSignal): Promise<Analysis> {
+  analyse({ moves, movetimeMs, depth }: AnalysisRequest, signal: AbortSignal): Promise<Analysis> {
     return this.enqueue(async () => {
       this.hasAnalysisInMemory = true
       let score: Score | null = null
-      const onLine = (line: string) => {
-        score = parseScore(line, moves.length % 2 === 0) ?? score
+      let line: string[] = []
+      const onLine = (text: string) => {
+        const latest = parseScore(text, moves.length % 2 === 0)
+        if (!latest) return
+        score = latest
+        line = text.match(/ pv (.+)$/)?.[1].trim().split(' ') ?? []
       }
-      const best = await this.search({ moves, movetimeMs, elo: null }, signal, { onLine })
+      const best = await this.search({ moves, movetimeMs, elo: null }, signal, { onLine, depth })
       if (!score) throw new EngineError('O motor não enviou a avaliação.')
-      return { score, best }
+      // Se a busca foi cortada, o lance escolhido pode ser mais novo que a última continuação enviada.
+      return { score, best, line: line[0] === best ? line : [best] }
     }, signal)
   }
 
@@ -102,7 +114,7 @@ export class StockfishClient {
   private async search(
     { moves, movetimeMs, elo }: Search,
     signal: AbortSignal,
-    { before = [], onLine }: { before?: string[]; onLine?: (line: string) => void },
+    { before = [], onLine, depth }: { before?: string[]; onLine?: (line: string) => void; depth?: number },
   ): Promise<string> {
     if (!this.worker) await this.start()
     const setup = [...before, `setoption name UCI_LimitStrength value ${elo !== null}`]
@@ -116,7 +128,7 @@ export class StockfishClient {
     try {
       const position = moves.length > 0 ? `position startpos moves ${moves.join(' ')}` : 'position startpos'
       const line = await this.ask(
-        [position, `go movetime ${movetimeMs}`],
+        [position, `go ${depth ? `depth ${depth} ` : ''}movetime ${movetimeMs}`],
         (text) => text.startsWith('bestmove'),
         this.timeoutMs + movetimeMs,
         onLine,
