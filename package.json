@@ -11,6 +11,7 @@
     "prebuild": "npm run engines",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "phone": "npm run build && node tools/phone.mjs",
     "test": "vitest run --project unit",
     "pretest:model": "npm run engines",
     "test:model": "vitest run --project model",

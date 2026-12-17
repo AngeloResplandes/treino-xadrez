@@ -39,6 +39,7 @@ export function Diagnostics() {
   return (
     <main className="notice">
       <h1>Diagnóstico do Maia-3</h1>
+      {!isSecureContext && <p role="alert">Página sem HTTPS: no iPhone, a medição fica muito mais lenta que o real.</p>}
       <button className="primary" onClick={run} disabled={status === 'running'}>
         Medir
       </button>

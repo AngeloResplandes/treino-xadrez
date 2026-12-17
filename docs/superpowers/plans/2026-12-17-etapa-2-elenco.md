@@ -1012,9 +1012,11 @@ export function Diagnostics() {
 
 - [ ] **Passo 2: conferir no computador**
 
-Comando: `npm run build && npm run preview -- --host`
-Abra o endereço "Local" com `#diagnostico` no fim e toque em "Medir".
+Comando: `npm run phone`
+Abra o endereço "Local", aceite o aviso de certificado, com `#diagnostico` no fim e toque em "Medir".
 Esperado: três números, com o lance mediano bem abaixo de 1000 ms.
+
+**Ajuste feito na execução:** pela rede local, o plano usava `http://`. O WebKit roda JavaScript e WebAssembly cerca de 50 vezes mais devagar em páginas sem HTTPS: 1,6 s por lance, contra 33 ms com HTTPS no mesmo endereço. `tools/phone.mjs` serve o site com HTTPS, e a página de diagnóstico avisa quando ele falta.
 
 - [ ] **Passo 3: medir no celular**
 
@@ -2589,7 +2591,7 @@ Esperado: 61 testes unitários, 2 com o modelo real e 52 de navegador passam.
 
 - [ ] **Passo 5: jogar no celular**
 
-Com `npm run build && npm run preview -- --host`, jogue uma partida contra Nina e outra contra Elisa. Confira se o download mostra progresso, se os lances parecem humanos e se Nina é claramente mais fraca.
+Com `npm run phone`, jogue uma partida contra Nina e outra contra Elisa. Confira se o download mostra progresso, se os lances parecem humanos e se Nina é claramente mais fraca.
 
 - [ ] **Passo 6: commit**
 

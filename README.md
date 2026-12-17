@@ -11,6 +11,12 @@ Requer Node 22 ou mais novo.
     npm install
     npm run dev
 
+## Testar no celular
+
+    npm run phone
+
+Abra o endereço "Network" no celular, na mesma rede Wi-Fi, e aceite o aviso de certificado. O HTTPS é necessário: sem ele, o Safari fica cerca de 50 vezes mais lento.
+
 ## Testar
 
     npm test
