@@ -55,7 +55,7 @@ Maia-3, bots abaixo de 2200, repertórios, dica, desfazer, barra de avaliação,
 - Consome: nada.
 - Produz: `type Color = 'w' | 'b'`, `type Clock = { w: number; b: number; running: Color | null; since: number }`, `opposite(color)`, `createClock(initialMs)`, `remaining(clock, color, now)`, `afterMove(clock, mover, incrementMs, now)`, `pause(clock, now)`, `resume(clock, color, now)` e `flagged(clock, now): Color | null`. Tempos em milissegundos. Nenhuma função lê a hora por conta própria.
 
-- [ ] **Passo 1: iniciar o repositório**
+- [x] **Passo 1: iniciar o repositório**
 
 ```bash
 git init -b main
@@ -63,7 +63,7 @@ git add docs
 git commit -m "docs: especificação e planos da v1"
 ```
 
-- [ ] **Passo 2: criar a configuração**
+- [x] **Passo 2: criar a configuração**
 
 `package.json`:
 
@@ -161,12 +161,12 @@ await copyFile(new URL('bin/stockfish-19-lite-single.wasm', source), new URL('st
 await copyFile(new URL('Copying.txt', source), new URL('stockfish-LICENSE.txt', target))
 ```
 
-- [ ] **Passo 3: instalar**
+- [x] **Passo 3: instalar**
 
 Comando: `npm install`
 Esperado: `found 0 vulnerabilities` e um `package-lock.json` novo. O pacote `stockfish` ocupa cerca de 200 MB em disco porque traz todas as versões do motor. Só 1,9 MB vai para o site.
 
-- [ ] **Passo 4: escrever o teste do relógio**
+- [x] **Passo 4: escrever o teste do relógio**
 
 `src/game/clock.test.ts`:
 
@@ -209,12 +209,12 @@ describe('relógio', () => {
 })
 ```
 
-- [ ] **Passo 5: ver o teste falhar**
+- [x] **Passo 5: ver o teste falhar**
 
 Comando: `npm test`
 Esperado: FALHA, porque `./clock` não existe.
 
-- [ ] **Passo 6: implementar o relógio**
+- [x] **Passo 6: implementar o relógio**
 
 `src/game/clock.ts`:
 
@@ -255,12 +255,12 @@ export function flagged(clock: Clock, now: number): Color | null {
 }
 ```
 
-- [ ] **Passo 7: ver o teste passar**
+- [x] **Passo 7: ver o teste passar**
 
 Comando: `npm test`
 Esperado: 4 testes passam.
 
-- [ ] **Passo 8: commit**
+- [x] **Passo 8: commit**
 
 ```bash
 git add -A
@@ -288,7 +288,7 @@ git commit -m "feat: projeto inicial e relógio"
 
 Dois cuidados: a repetição tripla depende do histórico, então a partida é refeita a partir dos lances, e não do FEN. E as funções devolvem o mesmo objeto quando nada muda, o que evita renderizações a cada atualização do relógio.
 
-- [ ] **Passo 1: escrever o teste**
+- [x] **Passo 1: escrever o teste**
 
 `src/game/game.test.ts`:
 
@@ -402,12 +402,12 @@ describe('tempo', () => {
 })
 ```
 
-- [ ] **Passo 2: ver o teste falhar**
+- [x] **Passo 2: ver o teste falhar**
 
 Comando: `npm test`
 Esperado: FALHA, porque `./game` não existe.
 
-- [ ] **Passo 3: implementar**
+- [x] **Passo 3: implementar**
 
 `src/game/game.ts`:
 
@@ -538,12 +538,12 @@ function canMate(fen: string, color: Color): boolean {
 }
 ```
 
-- [ ] **Passo 4: ver o teste passar**
+- [x] **Passo 4: ver o teste passar**
 
 Comando: `npm test`
 Esperado: 18 testes passam.
 
-- [ ] **Passo 5: commit**
+- [x] **Passo 5: commit**
 
 ```bash
 git add src/game
@@ -564,7 +564,7 @@ git commit -m "feat: regras e resultado da partida"
 
 O ponto delicado é o cancelamento. Depois de um `stop`, o motor ainda envia um `bestmove`. O cliente precisa consumi-lo antes do próximo pedido, ou o bot jogaria um lance calculado para outra posição.
 
-- [ ] **Passo 1: escrever o teste**
+- [x] **Passo 1: escrever o teste**
 
 `src/engines/stockfish.test.ts`:
 
@@ -657,12 +657,12 @@ describe('StockfishClient', () => {
 })
 ```
 
-- [ ] **Passo 2: ver o teste falhar**
+- [x] **Passo 2: ver o teste falhar**
 
 Comando: `npm test`
 Esperado: FALHA, porque `./stockfish` não existe.
 
-- [ ] **Passo 3: implementar**
+- [x] **Passo 3: implementar**
 
 `src/engines/stockfish.ts`:
 
@@ -785,17 +785,17 @@ export class StockfishClient {
 }
 ```
 
-- [ ] **Passo 4: ver o teste passar**
+- [x] **Passo 4: ver o teste passar**
 
 Comando: `npm test`
 Esperado: 24 testes passam.
 
-- [ ] **Passo 5: conferir a cópia do motor**
+- [x] **Passo 5: conferir a cópia do motor**
 
 Comando: `npm run engines && ls public/engines`
 Esperado: `stockfish-19-lite-single.js`, `stockfish-19-lite-single.wasm` e `stockfish-LICENSE.txt`.
 
-- [ ] **Passo 6: commit**
+- [x] **Passo 6: commit**
 
 ```bash
 git add src/engines
@@ -820,7 +820,7 @@ git commit -m "feat: cliente do Stockfish com fila, cancelamento e reinício"
 
 Os valores de `UCI_Elo` são pontos de partida. A etapa 5 os calibra.
 
-- [ ] **Passo 1: escrever o teste**
+- [x] **Passo 1: escrever o teste**
 
 `src/bots/chooseMove.test.ts`:
 
@@ -895,12 +895,12 @@ describe('catálogo', () => {
 })
 ```
 
-- [ ] **Passo 2: ver o teste falhar**
+- [x] **Passo 2: ver o teste falhar**
 
 Comando: `npm test`
 Esperado: FALHA, porque `./catalog` não existe.
 
-- [ ] **Passo 3: criar o catálogo**
+- [x] **Passo 3: criar o catálogo**
 
 `src/bots/catalog.ts`:
 
@@ -955,7 +955,7 @@ export function botById(id: string): Bot {
 export const ratingLabel = (bot: Bot): string => (bot.rating === null ? 'Força máxima' : String(bot.rating))
 ```
 
-- [ ] **Passo 4: implementar a escolha do lance**
+- [x] **Passo 4: implementar a escolha do lance**
 
 `src/bots/chooseMove.ts`:
 
@@ -1002,12 +1002,12 @@ export function replyDelayMs(remainingMs: number | null, random = Math.random())
 }
 ```
 
-- [ ] **Passo 5: ver o teste passar**
+- [x] **Passo 5: ver o teste passar**
 
 Comando: `npm test`
 Esperado: 30 testes passam.
 
-- [ ] **Passo 6: commit**
+- [x] **Passo 6: commit**
 
 ```bash
 git add src/bots
@@ -1032,7 +1032,7 @@ git commit -m "feat: catálogo de bots e escolha do lance"
 
 Os componentes são exercitados no navegador na tarefa 6.
 
-- [ ] **Passo 1: escrever o teste dos textos**
+- [x] **Passo 1: escrever o teste dos textos**
 
 `src/ui/labels.test.ts`:
 
@@ -1064,12 +1064,12 @@ describe('resultLabel', () => {
 })
 ```
 
-- [ ] **Passo 2: ver o teste falhar**
+- [x] **Passo 2: ver o teste falhar**
 
 Comando: `npm test`
 Esperado: FALHA, porque `./labels` não existe.
 
-- [ ] **Passo 3: implementar os textos**
+- [x] **Passo 3: implementar os textos**
 
 `src/ui/labels.ts`:
 
@@ -1100,12 +1100,12 @@ export function formatClock(ms: number): string {
 }
 ```
 
-- [ ] **Passo 4: ver o teste passar**
+- [x] **Passo 4: ver o teste passar**
 
 Comando: `npm test`
 Esperado: 38 testes passam.
 
-- [ ] **Passo 5: criar os componentes**
+- [x] **Passo 5: criar os componentes**
 
 `src/ui/Avatar.tsx`:
 
@@ -1260,12 +1260,12 @@ export function MoveList({ moves, ply, onSelect }: MoveListProps) {
 }
 ```
 
-- [ ] **Passo 6: conferir os tipos**
+- [x] **Passo 6: conferir os tipos**
 
 Comando: `npx tsc --noEmit`
 Esperado: nenhuma mensagem.
 
-- [ ] **Passo 7: commit**
+- [x] **Passo 7: commit**
 
 ```bash
 git add src/ui
@@ -1284,7 +1284,7 @@ git commit -m "feat: tabuleiro, lista de lances e textos"
 - Consome: tudo das tarefas 1 a 5.
 - Produz: `useGame(setup)`, que devolve `{ game, engineFailed, botThinking, timeLeft(color), move(uci), resign(), retryEngine() }`. A etapa 3 acrescenta `undo` aqui.
 
-- [ ] **Passo 1: escrever os testes de navegador**
+- [x] **Passo 1: escrever os testes de navegador**
 
 `playwright.config.ts`:
 
@@ -1427,12 +1427,12 @@ test('tabuleiro e ações cabem na tela sem rolar', async ({ page }) => {
 })
 ```
 
-- [ ] **Passo 2: instalar os navegadores e ver os testes falharem**
+- [x] **Passo 2: instalar os navegadores e ver os testes falharem**
 
 Comando: `npx playwright install chromium webkit && npm run e2e`
 Esperado: FALHA ao gerar o site, porque `index.html` não existe.
 
-- [ ] **Passo 3: criar a entrada e os estilos**
+- [x] **Passo 3: criar a entrada e os estilos**
 
 `index.html`:
 
@@ -1825,7 +1825,7 @@ button.danger {
 }
 ```
 
-- [ ] **Passo 4: ligar partida, relógio e bot**
+- [x] **Passo 4: ligar partida, relógio e bot**
 
 `src/ui/useGame.ts`:
 
@@ -1930,7 +1930,7 @@ export function useGame(setup: GameSetup) {
 }
 ```
 
-- [ ] **Passo 5: criar as telas**
+- [x] **Passo 5: criar as telas**
 
 `src/ui/SetupScreen.tsx`:
 
@@ -2142,12 +2142,12 @@ export function GameScreen({ setup, onRematch, onExit }: GameScreenProps) {
 }
 ```
 
-- [ ] **Passo 6: ver tudo passar**
+- [x] **Passo 6: ver tudo passar**
 
 Comando: `npm test && npm run e2e`
 Esperado: 38 testes unitários e 32 de navegador passam (8 cenários em 4 combinações de tela e navegador).
 
-- [ ] **Passo 7: commit**
+- [x] **Passo 7: commit**
 
 ```bash
 git add -A
@@ -2165,7 +2165,7 @@ git commit -m "feat: partida completa contra os bots de Stockfish"
 - Consome: o site pronto da tarefa 6.
 - Produz: a etapa 1 pronta para uso.
 
-- [ ] **Passo 1: adicionar a licença**
+- [x] **Passo 1: adicionar a licença**
 
 ```bash
 curl -fsSL https://www.gnu.org/licenses/agpl-3.0.txt -o LICENSE
@@ -2174,7 +2174,7 @@ head -2 LICENSE
 
 Esperado: `GNU AFFERO GENERAL PUBLIC LICENSE` e `Version 3, 19 November 2007`.
 
-- [ ] **Passo 2: escrever o README**
+- [x] **Passo 2: escrever o README**
 
 `README.md`:
 
@@ -2208,7 +2208,7 @@ Requer Node 22 ou mais novo.
 AGPL-3.0. Inclui o [Stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0), o [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause) e o [react-chessboard](https://github.com/Clariity/react-chessboard) (MIT).
 ```
 
-- [ ] **Passo 3: verificar do zero**
+- [x] **Passo 3: verificar do zero**
 
 Comando: `rm -rf node_modules dist public/engines && npm ci && npm test && npm run e2e`
 Esperado: 38 testes unitários e 32 de navegador passam.
@@ -2224,7 +2224,7 @@ Abra no celular, na mesma rede Wi-Fi, o endereço "Network" que aparece no termi
 - tela sem travar enquanto o bot pensa;
 - partida com relógio de 5 min até o fim.
 
-- [ ] **Passo 5: commit**
+- [x] **Passo 5: commit**
 
 ```bash
 git add LICENSE README.md
