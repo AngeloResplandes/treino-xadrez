@@ -1024,6 +1024,7 @@ Com o mesmo comando rodando, abra no celular o endereço "Network" com `#diagnos
 
 | Aparelho | Navegador | Carregar | Lance mediano | Lance mais lento |
 |---|---|---|---|---|
+| Não informado | Não informado | 2,3 s | 40 ms | 100 ms |
 
 **Ponto de decisão:** siga se o lance mais lento ficar em até 1 s e o navegador não fechar a página. Se não, pare e reveja a abordagem com a pessoa responsável. As opções são o modelo menor, de 3M, ou Stockfish nos aparelhos que não aguentarem.
 
