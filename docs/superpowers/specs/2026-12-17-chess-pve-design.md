@@ -83,7 +83,7 @@ O repertório dá personalidade ao bot e evita partidas iguais nos níveis de St
 1. Se a posição está no repertório, joga a linha.
 2. Converte a posição para o formato do modelo: 64 casas × 12 peças, com o tabuleiro espelhado quando as pretas jogam.
 3. Executa o modelo com o rating interno do bot para os dois lados.
-4. Descarta lances ilegais e sorteia entre os restantes conforme a probabilidade dada pelo modelo. Temperatura inicial: 1,0.
+4. Descarta lances ilegais e sorteia entre os restantes conforme a probabilidade dada pelo modelo. A temperatura controla o quanto o bot varia: começa em 1,6 para Nina e cai até 0,3 para João. Com 1,0 em todos, a diferença de força medida entre os bots ficou bem menor que a indicada.
 5. Se o lance sorteado causar empate por repetição e o modelo estimar chance de vitória acima de 60%, sorteia outro. O modelo de 5M recebe só a posição atual e não enxerga repetições.
 
 **Stockfish**
@@ -238,6 +238,7 @@ A tela confere se a posição ainda é a mesma antes de aplicar a resposta. Resp
 - O Stockfish é baixado ao abrir o site. O Maia e seu runtime, só ao iniciar a primeira partida contra um bot que os usa, com barra de progresso.
 - Usa-se a versão WASM de uma thread, que não exige cabeçalhos especiais na hospedagem. WebGPU fica fora: o runtime dobra de tamanho, e o modelo é pequeno.
 - O modelo é servido pelo próprio site, em versão fixa e com SHA-256 conferido. O arquivo vem de uma [conversão feita por terceiros](https://huggingface.co/bqrio/maia3-onnx), não da equipe do Maia. Por isso, a etapa 2 compara sua saída com a do [modelo oficial](https://github.com/CSSLab/maia3).
+- Se a hospedagem comprimir o runtime, o download do Maia cai de 25,6 MB para cerca de 15 MB.
 - O modelo é carregado com `graphOptimizationLevel: 'basic'`, exigência documentada da versão fp16.
 
 ### 7.3 Dados salvos
@@ -268,6 +269,8 @@ Roda no computador de desenvolvimento, fora do site, com os mesmos módulos de b
 1. **Ordem:** 200 partidas entre cada par de bots vizinhos, com cores alternadas. O bot mais forte precisa marcar mais de 50% dos pontos. A diferença de Elo medida deve ficar a até 100 pontos da nominal.
 2. **Comparação com pessoas:** para cada bot numerado, 200 partidas públicas de blitz do chess.com com jogadores a até 50 pontos do rating. Compara a perda média de chance e a frequência de erros graves. Meta: diferença de até 20%.
 3. **Ajuste:** muda apenas o rating interno e a temperatura no catálogo, e repete.
+
+A ferramenta de duelos e uma primeira correção das temperaturas entram já na etapa 2.
 
 O bot que não atingir a meta continua no site com o desvio registrado na documentação do projeto. O Titã entra só no item 1, sem a exigência de diferença nominal.
 
