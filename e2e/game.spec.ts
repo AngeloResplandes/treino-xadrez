@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { arrow, ENGINE, evaluation, MODEL, moves, result, scriptEngine, square, start, tapMove } from './helpers'
+import { arrow, countNotes, ENGINE, evaluation, MODEL, moves, result, scriptEngine, square, start, tapMove } from './helpers'
 
 test('joga tocando nas casas e o Stockfish responde', async ({ page }) => {
   await start(page)
@@ -207,14 +207,7 @@ test('a barra mostra o resultado do mate', async ({ page }) => {
 })
 
 test('toca som nos lances dos dois lados e fica guardado desligado', async ({ page }) => {
-  await page.addInitScript(() => {
-    const start = OscillatorNode.prototype.start
-    OscillatorNode.prototype.start = function (...args) {
-      document.documentElement.dataset.notes = String(Number(document.documentElement.dataset.notes ?? 0) + 1)
-      start.apply(this, args)
-    }
-  })
-  const notes = () => page.evaluate(() => Number(document.documentElement.dataset.notes ?? 0))
+  const notes = await countNotes(page)
   await start(page)
   await tapMove(page, 'a2', 'a3')
   await expect(moves(page)).toHaveCount(2)

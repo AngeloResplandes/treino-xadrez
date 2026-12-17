@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { botById, BOTS, ratingLabel, TIERS, type BotTier } from '../bots/catalog'
-import { TIME_CONTROLS, type GameSetup, type TimeControlId } from '../game/game'
+import { TIME_CONTROLS, turn, type GameSetup, type TimeControlId } from '../game/game'
+import type { SavedGame } from '../game/savedGame'
+import { listGames } from '../storage/db'
 import { Avatar } from './Avatar'
+import { paths } from './route'
+import { useSaved } from './useSaved'
 
 type ColorChoice = 'w' | 'b' | 'random'
 
@@ -21,6 +25,8 @@ export function SetupScreen({ onStart }: { onStart: (setup: GameSetup) => void }
   const [color, setColor] = useState<ColorChoice>('w')
   const [timeControl, setTimeControl] = useState<TimeControlId>('none')
   const selected = botById(botId)
+  const games = useSaved(listGames, 'games')
+  const unfinished = games?.find((game) => !game.result)
 
   const start = () => {
     const playerColor = color === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : color
@@ -29,6 +35,7 @@ export function SetupScreen({ onStart }: { onStart: (setup: GameSetup) => void }
 
   return (
     <main className="setup">
+      {unfinished && <ContinueGame game={unfinished} />}
       <h1>Jogue contra um bot</h1>
       <section className="selected panel" aria-live="polite">
         <Avatar bot={selected} />
@@ -69,6 +76,22 @@ export function SetupScreen({ onStart }: { onStart: (setup: GameSetup) => void }
         </button>
       </div>
     </main>
+  )
+}
+
+function ContinueGame({ game }: { game: SavedGame }) {
+  const bot = botById(game.botId)
+  const yourTurn = turn(game) === game.playerColor
+  return (
+    <a className="continue" href={paths.game(game.id)}>
+      <Avatar bot={bot} />
+      <span>
+        <strong>Continuar partida</strong>
+        <small>
+          contra {bot.name}, {yourTurn ? 'sua vez' : `vez de ${bot.name}`}
+        </small>
+      </span>
+    </a>
   )
 }
 

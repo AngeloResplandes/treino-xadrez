@@ -35,3 +35,15 @@ export async function scriptEngine(page: Page, replies: string[]) {
     }`
   await page.route(ENGINE, (route) => route.fulfill({ contentType: 'text/javascript', body }))
 }
+
+/** Conta as notas tocadas desde que a página abriu. */
+export async function countNotes(page: Page): Promise<() => Promise<number>> {
+  await page.addInitScript(() => {
+    const start = OscillatorNode.prototype.start
+    OscillatorNode.prototype.start = function (...args) {
+      document.documentElement.dataset.notes = String(Number(document.documentElement.dataset.notes ?? 0) + 1)
+      start.apply(this, args)
+    }
+  })
+  return () => page.evaluate(() => Number(document.documentElement.dataset.notes ?? 0))
+}

@@ -9,6 +9,7 @@ import { EvaluationBar } from './EvaluationBar'
 import { formatClock, resultLabel } from './labels'
 import { MoveList } from './MoveList'
 import { paths } from './route'
+import { useAutosave } from './useAutosave'
 import { useEvaluation } from './useEvaluation'
 import { useGame } from './useGame'
 import { useHint } from './useHint'
@@ -19,6 +20,7 @@ type GameScreenProps = { initial: SavedGame; onRematch: () => void; onExit: () =
 
 export function GameScreen({ initial, onRematch, onExit }: GameScreenProps) {
   const { game, engineFailed, botThinking, canUndo, timeLeft, move, undo, addAssist, resign, retryEngine } = useGame(initial)
+  const saveFailed = useAutosave(initial, game)
   const [orientation, setOrientation] = useState<Color>(initial.playerColor)
   const [viewedPly, setViewedPly] = useState<number | null>(null)
   const [confirmingResign, setConfirmingResign] = useState(false)
@@ -125,6 +127,7 @@ export function GameScreen({ initial, onRematch, onExit }: GameScreenProps) {
             </button>
           </div>
         )}
+        {saveFailed && <p className="status">O navegador não deixou guardar esta partida. Ela some ao fechar a página.</p>}
         {result && (
           <div className="status" role="status">
             <p>

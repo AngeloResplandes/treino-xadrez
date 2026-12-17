@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react'
 import type { GameState } from '../game/game'
 import { playSound, soundFor } from './sound'
 
-/** Toca a cada lance novo e no fim da partida. Desfazer não faz som. */
+/** Toca a cada lance novo e no fim da partida. Desfazer e reabrir uma partida não fazem som. */
 export function useSound(game: GameState, enabled: boolean) {
-  const heard = useRef({ plies: 0, over: false })
+  const heard = useRef({ plies: game.moves.length, over: game.result !== null })
 
   useEffect(() => {
     const { plies, over } = heard.current

@@ -179,6 +179,22 @@ button.danger {
   font-size: 1.5rem;
 }
 
+.continue {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #1d2b10;
+  text-decoration: none;
+}
+
+.continue small {
+  display: block;
+  color: inherit;
+}
+
 .setup .panel {
   margin: 0 0 12px;
   padding: 12px;

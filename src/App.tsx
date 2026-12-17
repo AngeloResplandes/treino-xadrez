@@ -4,6 +4,7 @@ import { createGame, type SavedGame } from './game/savedGame'
 import { Diagnostics } from './ui/Diagnostics'
 import { GameRoute } from './ui/GameRoute'
 import { Nav } from './ui/Nav'
+import { NotFound } from './ui/NotFound'
 import { navigate, paths, useRoute } from './ui/route'
 import { SetupScreen } from './ui/SetupScreen'
 
@@ -31,8 +32,7 @@ export function App() {
       case 'diagnostics':
         return <Diagnostics />
       case 'game':
-        if (started?.id === route.id) return <GameRoute key={route.id} initial={started} onStart={start} />
-        return <NotFound />
+        return <GameRoute id={route.id} started={started} onStart={start} />
       case 'home':
         return <SetupScreen onStart={start} />
       default:
@@ -45,15 +45,5 @@ export function App() {
       <Nav current={route.name} />
       {screen()}
     </div>
-  )
-}
-
-function NotFound() {
-  return (
-    <main className="notice">
-      <h1>Não encontramos esta partida</h1>
-      <p>Ela pode ter sido apagada ou jogada em outro navegador.</p>
-      <a href={paths.home}>Escolher um bot</a>
-    </main>
   )
 }
