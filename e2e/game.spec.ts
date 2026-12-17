@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const ENGINE = '**/engines/stockfish-19-lite-single.js'
+const MODEL = '**/engines/maia3-5m.fp16.onnx'
 
 const square = (page: Page, name: string) => page.locator(`[data-square="${name}"]`)
 const moves = (page: Page) => page.getByRole('list', { name: 'Lances' }).getByRole('button')
@@ -8,9 +9,9 @@ const moves = (page: Page) => page.getByRole('list', { name: 'Lances' }).getByRo
 // A biblioteca do tabuleiro também cria um elemento com role=status, fora do painel.
 const result = (page: Page) => page.getByRole('complementary').getByRole('status')
 
-async function start(page: Page, options: { color?: string; time?: string } = {}) {
+async function start(page: Page, options: { bot?: string; color?: string; time?: string } = {}) {
   await page.goto('/')
-  await page.getByText('Karina').click()
+  await page.getByText(options.bot ?? 'Karina', { exact: true }).click()
   await page.getByText(options.color ?? 'Brancas', { exact: true }).click()
   await page.getByText(options.time ?? 'Sem relógio', { exact: true }).click()
   await page.getByRole('button', { name: 'Jogar' }).click()
@@ -112,4 +113,49 @@ test('tabuleiro e ações cabem na tela sem rolar', async ({ page }) => {
     return { x: scrollWidth - clientWidth, y: scrollHeight - clientHeight }
   })
   expect(overflow).toEqual({ x: 0, y: 0 })
+})
+
+test('bot de Maia-3 carrega e responde', async ({ page }) => {
+  await start(page, { bot: 'Nina' })
+  await expect(page.getByRole('heading', { name: 'Preparando Nina' })).toBeVisible()
+  await tapMove(page, 'a2', 'a3')
+  await expect(moves(page)).toHaveCount(2)
+  await tapMove(page, 'h2', 'h3')
+  await expect(moves(page)).toHaveCount(4)
+})
+
+test('quando o Maia-3 não baixa, oferece nova tentativa', async ({ page }) => {
+  await page.route(MODEL, (route) => route.abort())
+  await start(page, { bot: 'Hugo' })
+  await expect(page.getByRole('alert')).toContainText('Hugo não conseguiu chegar')
+  await page.unroute(MODEL)
+  await page.getByRole('button', { name: 'Tentar de novo' }).click()
+  await tapMove(page, 'a2', 'a3')
+  await expect(moves(page)).toHaveCount(2)
+})
+
+test('quando o Maia-3 não baixa, oferece o Stockfish com aviso', async ({ page }) => {
+  await page.route(MODEL, (route) => route.abort())
+  await start(page, { bot: 'Nina' })
+  await expect(page.getByRole('alert')).toContainText('mais forte que o rating indicado: cerca de 1320')
+  await page.getByRole('button', { name: 'Jogar com Stockfish' }).click()
+  await expect(page.getByText('250 · Stockfish')).toBeVisible()
+  await tapMove(page, 'a2', 'a3')
+  await expect(moves(page)).toHaveCount(2)
+})
+
+test('a escolha mostra os 20 bots e o botão Jogar sem rolagem lateral', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('input[name=bot]')).toHaveCount(20)
+  await page.getByText('Olga', { exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Olga 2700' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Jogar' })).toBeInViewport({ ratio: 1 })
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(overflow).toBe(0)
+})
+
+test('o diagnóstico mede o Maia-3', async ({ page }) => {
+  await page.goto('/#diagnostico')
+  await page.getByRole('button', { name: 'Medir' }).click()
+  await expect(page.getByRole('status')).toContainText('Lance mediano', { timeout: 30_000 })
 })

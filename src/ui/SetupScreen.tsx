@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BOTS, ratingLabel, TIERS, type BotTier } from '../bots/catalog'
+import { botById, BOTS, ratingLabel, TIERS, type BotTier } from '../bots/catalog'
 import { TIME_CONTROLS, type GameSetup, type TimeControlId } from '../game/game'
 import { Avatar } from './Avatar'
 
@@ -17,9 +17,10 @@ const TIMES = Object.entries(TIME_CONTROLS).map(([id, control]) => ({
 }))
 
 export function SetupScreen({ onStart }: { onStart: (setup: GameSetup) => void }) {
-  const [botId, setBotId] = useState(BOTS[0].id)
+  const [botId, setBotId] = useState('ana')
   const [color, setColor] = useState<ColorChoice>('w')
   const [timeControl, setTimeControl] = useState<TimeControlId>('none')
+  const selected = botById(botId)
 
   const start = () => {
     const playerColor = color === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : color
@@ -29,9 +30,17 @@ export function SetupScreen({ onStart }: { onStart: (setup: GameSetup) => void }
   return (
     <main className="setup">
       <h1>Jogue contra um bot</h1>
-      {(Object.keys(TIERS) as BotTier[])
-        .filter((tier) => BOTS.some((bot) => bot.tier === tier))
-        .map((tier) => (
+      <section className="selected panel" aria-live="polite">
+        <Avatar bot={selected} />
+        <div>
+          <h2>
+            {selected.name} <small>{ratingLabel(selected)}</small>
+          </h2>
+          <p>{selected.tagline}</p>
+        </div>
+      </section>
+      <div className="tiers">
+        {(Object.keys(TIERS) as BotTier[]).map((tier) => (
           <fieldset key={tier} className="panel">
             <legend style={{ color: TIERS[tier].color }}>
               {TIERS[tier].label} <small>{TIERS[tier].range}</small>
@@ -41,17 +50,19 @@ export function SetupScreen({ onStart }: { onStart: (setup: GameSetup) => void }
                 <label key={bot.id} className="bot">
                   <input type="radio" name="bot" checked={bot.id === botId} onChange={() => setBotId(bot.id)} />
                   <Avatar bot={bot} />
-                  <span>
-                    <strong>{bot.name}</strong> {ratingLabel(bot)}
-                    <small>{bot.tagline}</small>
-                  </span>
+                  <strong>{bot.name}</strong>
+                  <small>{bot.rating ?? 'Máx.'}</small>
                 </label>
               ))}
             </div>
           </fieldset>
         ))}
-      <Choice legend="Suas peças" name="color" options={COLORS} value={color} onChange={setColor} />
-      <Choice legend="Tempo" name="time" options={TIMES} value={timeControl} onChange={setTimeControl} />
+      </div>
+      <div className="choices">
+        <Choice legend="Suas peças" name="color" options={COLORS} value={color} onChange={setColor} />
+        <Choice legend="Tempo" name="time" options={TIMES} value={timeControl} onChange={setTimeControl} />
+      </div>
+      <p className="hint">Os ratings são aproximados e usam a escala de blitz do chess.com.</p>
       <div className="start">
         <button className="primary" onClick={start}>
           Jogar

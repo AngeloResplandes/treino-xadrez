@@ -40,9 +40,14 @@ export function GameScreen({ setup, onRematch, onExit }: GameScreenProps) {
     const time = timeLeft(color)
     return (
       <div className="player">
-        {isBot ? <Avatar bot={bot} /> : <span className="avatar you" aria-hidden="true">V</span>}
+        {isBot ? <Avatar bot={bot} /> : <span className="avatar" aria-hidden="true">V</span>}
         <span className="name">
-          <strong>{isBot ? bot.name : 'Você'}</strong> {isBot && <small>{ratingLabel(bot)}</small>}
+          <strong>{isBot ? bot.name : 'Você'}</strong> {isBot && (
+            <small>
+              {ratingLabel(bot)}
+              {setup.stockfishFallback && ' · Stockfish'}
+            </small>
+          )}
           {isBot && botThinking && <small>pensando…</small>}
         </span>
         {time !== null && (
