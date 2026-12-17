@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { GameSetup } from './game/game'
+import { Diagnostics } from './ui/Diagnostics'
 import { GameScreen } from './ui/GameScreen'
 import { SetupScreen } from './ui/SetupScreen'
 
@@ -15,6 +16,8 @@ export function App() {
       </main>
     )
   }
+
+  if (location.hash === '#diagnostico') return <Diagnostics />
 
   if (!setup) return <SetupScreen onStart={setSetup} />
 
