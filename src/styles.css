@@ -485,6 +485,19 @@ select {
   touch-action: none;
 }
 
+.board:focus-visible {
+  outline: 3px solid #1f6feb;
+  outline-offset: 2px;
+}
+
+.tier-mark {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  border-radius: 3px;
+}
+
 .player {
   display: flex;
   align-items: center;

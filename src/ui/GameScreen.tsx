@@ -5,6 +5,7 @@ import { fenAt } from '../game/game'
 import type { SavedGame } from '../game/savedGame'
 import { Avatar } from './Avatar'
 import { Board } from './Board'
+import { spokenMove } from './speech'
 import { EvaluationBar } from './EvaluationBar'
 import { formatClock, resultLabel } from './labels'
 import { MoveList } from './MoveList'
@@ -105,7 +106,7 @@ export function GameScreen({ initial, onRematch, onExit }: GameScreenProps) {
 
       <aside className="side panel">
         <p className="visually-hidden" aria-live="polite">
-          {lastSan && `${botThinking ? 'Você jogou' : `${bot.name} jogou`} ${lastSan}`}
+          {lastSan && `${botThinking ? 'Você jogou' : `${bot.name} jogou`} ${spokenMove(lastSan)}`}
         </p>
         {engineFailed && (
           <div className="status" role="alert">

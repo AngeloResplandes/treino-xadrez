@@ -906,7 +906,7 @@ A medição de contraste encontrou três problemas, corrigidos aqui:
 | Nomes das faixas Intermediate, Master e Grandmaster | de 3,3:1 a 4,3:1 | Texto branco e a cor da faixa em uma marca ao lado |
 | Lance anunciado ao leitor de tela | "Karina jogou Nf6" | "Karina jogou cavalo para f6" |
 
-- [ ] **Passo 1: escrever os testes de navegador**
+- [x] **Passo 1: escrever os testes de navegador**
 
 `e2e/contrast.ts`:
 
@@ -1034,12 +1034,12 @@ test('textos e botões legíveis e fáceis de tocar em todas as telas', async ({
 })
 ```
 
-- [ ] **Passo 2: ver os testes de navegador falharem**
+- [x] **Passo 2: ver os testes de navegador falharem**
 
 Comando: `npm run e2e`
 Esperado: 16 falham e 152 passam, porque o tabuleiro ainda não recebe foco e os textos acima estão abaixo do contraste.
 
-- [ ] **Passo 3: escrever os testes unitários**
+- [x] **Passo 3: escrever os testes unitários**
 
 `src/ui/speech.test.ts`:
 
@@ -1085,12 +1085,12 @@ describe('stepSquare', () => {
 })
 ```
 
-- [ ] **Passo 4: ver os testes unitários falharem**
+- [x] **Passo 4: ver os testes unitários falharem**
 
 Comando: `npm test`
 Esperado: FALHA com `Cannot find module './speech'`. Os outros 115 passam.
 
-- [ ] **Passo 5: implementar**
+- [x] **Passo 5: implementar**
 
 `src/ui/speech.ts`:
 
@@ -1367,7 +1367,7 @@ export function stepSquare(square: Square, key: string, orientation: Color): Squ
    align-items: center;
 ```
 
-- [ ] **Passo 6: ver os testes passarem**
+- [x] **Passo 6: ver os testes passarem**
 
 Comando: `npm test && npx tsc --noEmit && npm run e2e`
 Esperado: 127 testes unitários e 168 de navegador passam.
@@ -1380,7 +1380,7 @@ No Mac, ligue o VoiceOver com Cmd+F5 e abra `npm run dev`. Confira:
 - ao mover pelas setas, cada casa é lida com a peça e a cor;
 - depois do seu lance, o VoiceOver lê o lance do bot por extenso.
 
-- [ ] **Passo 8: commit**
+- [x] **Passo 8: commit**
 
 ```bash
 git add src e2e

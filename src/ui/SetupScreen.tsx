@@ -52,7 +52,9 @@ export function SetupScreen({ onStart }: { onStart: (setup: GameSetup) => void }
       <div className="tiers">
         {(Object.keys(TIERS) as BotTier[]).map((tier) => (
           <fieldset key={tier} className="panel">
-            <legend style={{ color: TIERS[tier].color }}>
+            <legend>
+              {/* A cor da faixa fica na marca. No texto, várias cores ficariam abaixo do contraste mínimo. */}
+              <span className="tier-mark" style={{ background: TIERS[tier].color }} aria-hidden="true" />
               {TIERS[tier].label} <small>{TIERS[tier].range}</small>
             </legend>
             <div className="bots">
