@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "engines": "node scripts/copy-engines.mjs && node scripts/fetch-maia.mjs",
     "predev": "npm run engines",

@@ -3065,7 +3065,7 @@ O plano gratuito da Vercel é para uso não comercial. A AGPL-3.0 exige oferecer
 
 Os passos 4, 5 e 7 criam conta, repositório e site públicos. Cada um só acontece com a sua aprovação, na hora.
 
-- [ ] **Passo 1: configurar a Vercel e a conferência do site**
+- [x] **Passo 1: configurar a Vercel e a conferência do site**
 
 `vercel.json`:
 
@@ -3188,7 +3188,7 @@ if (problems.length > 0) {
 } else console.log('\nTudo certo.')
 ```
 
-- [ ] **Passo 2: conferir o site compilado no seu computador**
+- [x] **Passo 2: conferir o site compilado no seu computador**
 
 Em um terminal:
 
@@ -3204,7 +3204,7 @@ node tools/check-site.mjs http://localhost:4173/
 
 Esperado: todas as linhas com "ok" e "Tudo certo." no fim, com o modelo conferido pelo SHA-256.
 
-- [ ] **Passo 3: commit**
+- [x] **Passo 3: commit**
 
 ```bash
 git add vercel.json package.json scripts tools
