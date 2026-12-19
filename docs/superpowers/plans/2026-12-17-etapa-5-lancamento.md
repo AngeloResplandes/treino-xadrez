@@ -1402,7 +1402,7 @@ git commit -m "feat: tabuleiro pelo teclado, lances falados e contraste AA"
   - `paths.about`, igual a `#/sobre`, e a rota `{ name: 'about' }`
   - `SOURCE_URL: string | null`, o endereço do código-fonte, preenchido na tarefa 6
 
-- [ ] **Passo 1: escrever os testes de navegador**
+- [x] **Passo 1: escrever os testes de navegador**
 
 `e2e/menu.spec.ts`:
 
@@ -1439,12 +1439,12 @@ git commit -m "feat: tabuleiro pelo teclado, lances falados e contraste AA"
  })
 ```
 
-- [ ] **Passo 2: ver os testes de navegador falharem**
+- [x] **Passo 2: ver os testes de navegador falharem**
 
 Comando: `npm run e2e`
 Esperado: 4 falham e 168 passam, porque o menu ainda não tem "Sobre".
 
-- [ ] **Passo 3: escrever o teste unitário**
+- [x] **Passo 3: escrever o teste unitário**
 
 `src/ui/route.test.ts`:
 
@@ -1461,12 +1461,12 @@ Esperado: 4 falham e 168 passam, porque o menu ainda não tem "Sobre".
      ['#diagnostico', { name: 'diagnostics' }],
 ```
 
-- [ ] **Passo 4: ver o teste unitário falhar**
+- [x] **Passo 4: ver o teste unitário falhar**
 
 Comando: `npm test`
 Esperado: FALHA com `TypeError` em `route.test.ts`, porque `paths.about` ainda não existe. Os outros 127 passam.
 
-- [ ] **Passo 5: implementar**
+- [x] **Passo 5: implementar**
 
 `src/ui/AboutScreen.tsx`:
 
@@ -1621,12 +1621,12 @@ export function AboutScreen() {
    place-items: center;
 ```
 
-- [ ] **Passo 6: ver os testes passarem**
+- [x] **Passo 6: ver os testes passarem**
 
 Comando: `npm test && npx tsc --noEmit && npm run e2e`
 Esperado: 128 testes unitários e 172 de navegador passam.
 
-- [ ] **Passo 7: commit**
+- [x] **Passo 7: commit**
 
 ```bash
 git add src e2e

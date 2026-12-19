@@ -57,4 +57,6 @@ test('textos e botões legíveis e fáceis de tocar em todas as telas', async ({
   await page.goto('/#/historico')
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1)
   await check()
+  await page.goto('/#/sobre')
+  await check()
 })

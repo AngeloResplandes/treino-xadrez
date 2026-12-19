@@ -18,3 +18,13 @@ test('avisa quando o endereço é de uma partida que não existe', async ({ page
   await page.getByRole('link', { name: 'Escolher um bot' }).click()
   await expect(page.getByRole('button', { name: 'Jogar' })).toBeVisible()
 })
+
+test('a tela Sobre explica o rating e traz as licenças', async ({ page, request }) => {
+  await page.goto('/')
+  await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Sobre' }).click()
+  await expect(page.getByRole('heading', { name: 'Sobre', level: 1 })).toBeVisible()
+  await expect(page.getByText('não tem ligação com o Chess.com')).toBeVisible()
+  await expect(page.getByText('software livre, sob a licença AGPL-3.0')).toBeVisible()
+  const license = page.getByRole('link', { name: 'Licença do Stockfish' })
+  expect((await request.get((await license.getAttribute('href')) ?? '')).ok()).toBe(true)
+})

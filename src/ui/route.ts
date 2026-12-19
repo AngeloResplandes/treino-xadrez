@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 export type Route =
-  | { name: 'home' | 'history' | 'diagnostics' }
+  | { name: 'home' | 'history' | 'about' | 'diagnostics' }
   | { name: 'game' | 'analysis'; id: string }
 
 /**
@@ -11,6 +11,7 @@ export type Route =
 export const paths = {
   home: '#/',
   history: '#/historico',
+  about: '#/sobre',
   game: (id: string) => `#/partida/${id}`,
   analysis: (id: string) => `#/analise/${id}`,
 }
@@ -18,6 +19,7 @@ export const paths = {
 export function parseRoute(hash: string): Route {
   if (hash === '#diagnostico') return { name: 'diagnostics' }
   if (hash === paths.history) return { name: 'history' }
+  if (hash === paths.about) return { name: 'about' }
   const [, page, id] = hash.match(/^#\/(partida|analise)\/(\w+)$/) ?? []
   if (id) return { name: page === 'partida' ? 'game' : 'analysis', id }
   return { name: 'home' }

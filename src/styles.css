@@ -134,6 +134,10 @@ button.danger {
   color: var(--primary);
 }
 
+.about li {
+  margin-bottom: 8px;
+}
+
 .back {
   display: grid;
   place-items: center;

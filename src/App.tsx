@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { GameSetup } from './game/game'
 import { createGame, type SavedGame } from './game/savedGame'
+import { AboutScreen } from './ui/AboutScreen'
 import { AnalysisScreen } from './ui/AnalysisScreen'
 import { Diagnostics } from './ui/Diagnostics'
 import { GameRoute } from './ui/GameRoute'
@@ -36,6 +37,8 @@ export function App() {
         return <GameRoute id={route.id} started={started} onStart={start} />
       case 'history':
         return <HistoryScreen />
+      case 'about':
+        return <AboutScreen />
       case 'home':
         return <SetupScreen onStart={start} />
       case 'analysis':
