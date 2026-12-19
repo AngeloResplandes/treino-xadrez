@@ -95,7 +95,7 @@ Os comandos longos da calibração (baixar partidas, comparar, torneio) não tê
 
 Na etapa 4, uma simulação com lances quase aleatórios contra Nina deu 95,4 de precisão. Com a partida já decidida, quase nenhum lance muda a chance de vitória, e a média simples sobe. A conta nova segue a do Lichess.
 
-- [ ] **Passo 1: escrever os testes**
+- [x] **Passo 1: escrever os testes**
 
 `src/analysis/review.test.ts`:
 
@@ -142,12 +142,12 @@ Na etapa 4, uma simulação com lances quase aleatórios contra Nina deu 95,4 de
  })
 ```
 
-- [ ] **Passo 2: ver os testes falharem**
+- [x] **Passo 2: ver os testes falharem**
 
 Comando: `npm test`
 Esperado: 3 testes de `review.test.ts` falham. Os outros 111 passam.
 
-- [ ] **Passo 3: implementar**
+- [x] **Passo 3: implementar**
 
 `src/analysis/review.ts`:
 
@@ -230,12 +230,12 @@ Esperado: 3 testes de `review.test.ts` falham. Os outros 111 passam.
          {isBot ? <Avatar bot={bot} /> : <span className="avatar" aria-hidden="true">V</span>}
 ```
 
-- [ ] **Passo 4: ver os testes passarem**
+- [x] **Passo 4: ver os testes passarem**
 
 Comando: `npm test && npx tsc --noEmit && npm run e2e`
 Esperado: 114 testes unitários e 136 de navegador passam.
 
-- [ ] **Passo 5: commit**
+- [x] **Passo 5: commit**
 
 ```bash
 git add src

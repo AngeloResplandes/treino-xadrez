@@ -41,7 +41,7 @@ function AnalysedGame({ game }: { game: SavedGame }) {
 
   const player = (color: Color) => {
     const isBot = color !== game.playerColor
-    const accuracy = reviews && accuracyOf(reviews, color)
+    const accuracy = positions && reviews && accuracyOf(reviews, positions, color)
     return (
       <div className="player">
         {isBot ? <Avatar bot={bot} /> : <span className="avatar" aria-hidden="true">V</span>}
