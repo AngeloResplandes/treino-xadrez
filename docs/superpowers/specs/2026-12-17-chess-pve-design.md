@@ -30,37 +30,38 @@ Puzzles, aulas de abertura, login, sincronização entre aparelhos, multiplayer,
 | Inteligência | Maia-3 até Expert, Stockfish em Master e Grandmaster |
 | Idioma | Português do Brasil |
 | Licença do projeto | AGPL-3.0, com link para o código-fonte no site |
+| Hospedagem | Vercel, com o código em um repositório público no GitHub |
 
 ## 3. Bots
 
 ### 3.1 Elenco
 
-A coluna "Lichess" é o valor enviado ao Maia-3, que usa a escala de blitz do Lichess. A conversão vem da [tabela do ChessGoals](https://chessgoals.com/rating-comparison/), com interpolação linear entre os pontos publicados. Valores com `*` estão abaixo do menor ponto da tabela (500) e foram extrapolados.
+A coluna "Valor no motor" é o rating interno enviado ao Maia-3, na escala de blitz do Lichess, ou o `UCI_Elo` do Stockfish. Os valores vêm da calibração (seção 9). O ponto de partida do Maia-3 foi a [tabela do ChessGoals](https://chessgoals.com/rating-comparison/), com interpolação linear entre os pontos publicados.
 
-| Faixa | Bot | chess.com | Motor | Valor inicial |
-|---|---|---|---|---|
-| Beginner (0–999) | Nina | 250 | Maia-3 | Lichess 915* |
-| | Beto | 500 | Maia-3 | Lichess 1090 |
-| | Lia | 750 | Maia-3 | Lichess 1258 |
-| | Tomás | 950 | Maia-3 | Lichess 1393 |
-| Intermediate (1000–1599) | Ana | 1000 | Maia-3 | Lichess 1425 |
-| | Bruno | 1200 | Maia-3 | Lichess 1555 |
-| | Clara | 1400 | Maia-3 | Lichess 1685 |
-| | Davi | 1550 | Maia-3 | Lichess 1785 |
-| Average Player (1600–1999) | Elisa | 1600 | Maia-3 | Lichess 1820 |
-| | Fábio | 1750 | Maia-3 | Lichess 1915 |
-| | Gabi | 1900 | Maia-3 | Lichess 2015 |
-| Expert (2000–2199) | Hugo | 2000 | Maia-3 | Lichess 2080 |
-| | Iara | 2080 | Maia-3 | Lichess 2132 |
-| | João | 2150 | Maia-3 | Lichess 2178 |
-| Master (2200–2499) | Karina | 2200 | Stockfish | `UCI_Elo` 2075 |
-| | Léo | 2300 | Stockfish | `UCI_Elo` 2135 |
-| | Marta | 2400 | Stockfish | `UCI_Elo` 2190 |
-| Grandmaster (2500+) | Nilo | 2500 | Stockfish | `UCI_Elo` 2245 |
-| | Olga | 2700 | Stockfish | `UCI_Elo` 2350 |
-| | Titã | Força máxima | Stockfish | Sem limite, 1 s por lance |
+| Faixa | Bot | chess.com | Motor | Valor no motor | Temperatura |
+|---|---|---|---|---|---|
+| Beginner (0–999) | Nina | 250 | Maia-3 | Lichess 715 | 0,9 |
+| | Beto | 500 | Maia-3 | Lichess 890 | 0,9 |
+| | Lia | 750 | Maia-3 | Lichess 1058 | 0,8 |
+| | Tomás | 950 | Maia-3 | Lichess 1193 | 0,8 |
+| Intermediate (1000–1599) | Ana | 1000 | Maia-3 | Lichess 1325 | 0,8 |
+| | Bruno | 1200 | Maia-3 | Lichess 1455 | 0,8 |
+| | Clara | 1400 | Maia-3 | Lichess 1585 | 0,8 |
+| | Davi | 1550 | Maia-3 | Lichess 1685 | 0,8 |
+| Average Player (1600–1999) | Elisa | 1600 | Maia-3 | Lichess 1720 | 0,7 |
+| | Fábio | 1750 | Maia-3 | Lichess 1815 | 0,7 |
+| | Gabi | 1900 | Maia-3 | Lichess 1915 | 0,7 |
+| Expert (2000–2199) | Hugo | 2000 | Maia-3 | Lichess 2080 | 0,7 |
+| | Iara | 2080 | Maia-3 | Lichess 2132 | 0,6 |
+| | João | 2150 | Maia-3 | Lichess 2178 | 0,5 |
+| Master (2200–2499) | Karina | 2200 | Stockfish | `UCI_Elo` 1975 | — |
+| | Léo | 2300 | Stockfish | `UCI_Elo` 2075 | — |
+| | Marta | 2400 | Stockfish | `UCI_Elo` 2175 | — |
+| Grandmaster (2500+) | Nilo | 2500 | Stockfish | `UCI_Elo` 2275 | — |
+| | Olga | 2700 | Stockfish | `UCI_Elo` 2475 | — |
+| | Titã | Força máxima | Stockfish | Sem limite, 1 s por lance | — |
 
-Os valores de `UCI_Elo` partem da coluna FIDE da mesma tabela. São apenas um ponto de partida: a escala do Stockfish foi calibrada contra outros motores, não contra pessoas. A etapa de calibração (seção 9) define os valores finais.
+Os valores de `UCI_Elo` ficam 225 abaixo do rating: Karina, de rating 2200, ficou com 1975 na calibração, e os outros seguem a diferença nominal entre os ratings. A escala do Stockfish foi calibrada contra outros motores, não contra pessoas, por isso o número não coincide com o rating.
 
 O Titã aparece com o rótulo "Força máxima", sem número.
 
@@ -83,7 +84,7 @@ O repertório dá personalidade ao bot e evita partidas iguais nos níveis de St
 1. Se a posição está no repertório, joga a linha.
 2. Converte a posição para o formato do modelo: 64 casas × 12 peças, com o tabuleiro espelhado quando as pretas jogam.
 3. Executa o modelo com o rating interno do bot para os dois lados.
-4. Descarta lances ilegais e sorteia entre os restantes conforme a probabilidade dada pelo modelo. A temperatura controla o quanto o bot varia: começa em 1,6 para Nina e cai até 0,3 para João. Com 1,0 em todos, a diferença de força medida entre os bots ficou bem menor que a indicada.
+4. Descarta lances ilegais e sorteia entre os restantes conforme a probabilidade dada pelo modelo. A temperatura controla o quanto o bot varia: vai de 0,9 em Nina a 0,5 em João. Temperaturas mais altas nos bots fracos os faziam errar mais que as pessoas do mesmo rating.
 5. Se o lance sorteado causar empate por repetição e o modelo estimar chance de vitória acima de 60%, sorteia outro. O modelo de 5M recebe só a posição atual e não enxerga repetições.
 
 **Stockfish**
@@ -106,10 +107,11 @@ O visual segue a linguagem do chess.com: fundo escuro, tabuleiro verde e creme, 
 | Fundo da página | `#302E2B` |
 | Painéis | `#262421` |
 | Casa clara / escura | `#EBECD0` / `#739552` |
+| Coordenadas nas casas claras / escuras | `#4B6B2F` / `#16260C` |
 | Botão principal | `#81B64C` |
 | Texto / texto secundário | `#FFFFFF` / `#C3C2C1` |
 
-Cores das faixas, conforme a imagem: verde, azul, amarelo, laranja, vermelho e roxo.
+Cores das faixas, conforme a imagem: verde, azul, amarelo, laranja, vermelho e roxo. Elas aparecem em marcas e avatares, e não no texto: em azul, vermelho e roxo, o nome da faixa ficaria abaixo do contraste mínimo.
 
 Os endereços ficam depois de `#`, como `/#/historico`, para funcionar em qualquer hospedagem estática sem configuração. A partida usa `/#/partida/:id`.
 
@@ -141,6 +143,8 @@ Licenças, créditos, link do código-fonte, explicação do rating aproximado e
 ### 4.6 Acessibilidade
 
 Contraste AA nos textos, navegação por teclado, lances anunciados para leitores de tela e áreas de toque de pelo menos 44 px nos botões. Classificações de lance usam ícone e texto, além da cor.
+
+No tabuleiro, o Tab dá o foco, as setas escolhem a casa, Enter pega e solta a peça e Esc cancela. O leitor de tela ouve a casa ("e2, peão branco") e os lances por extenso ("Karina jogou cavalo para f6").
 
 ## 5. Regras da partida
 
@@ -180,7 +184,7 @@ Mate a favor vale 100 e mate contra vale 0. A classificação usa a chance perdi
 | Erro | de 10 a menos de 20 |
 | Erro grave | 20 ou mais |
 
-Precisão de um lance, limitada entre 0 e 100: `103,1668 × e^(−0,04354 × perda) − 3,1669`. A precisão do jogador é a média simples dos seus lances. Ela não será igual à do chess.com, cuja fórmula é outra.
+Precisão de um lance, limitada entre 0 e 100: `103,1668 × e^(−0,04354 × perda) − 3,1669`. A precisão do jogador segue a conta do Lichess: metade vem da média dos lances, ponderada pela variação da chance de vitória em torno de cada um, e metade da média harmônica. Assim, uma partida já decidida não esconde o erro que a decidiu. Ela não será igual à do chess.com, cuja fórmula é outra.
 
 ## 7. Arquitetura
 
@@ -269,8 +273,10 @@ No modo Stockfish de emergência, bots abaixo de 1320 ficam mais fortes que o ra
 Roda no computador de desenvolvimento, fora do site, com os mesmos módulos de bot.
 
 1. **Ordem:** 200 partidas entre cada par de bots vizinhos, com cores alternadas. O bot mais forte precisa marcar mais de 50% dos pontos. A diferença de Elo medida deve ficar a até 100 pontos da nominal.
-2. **Comparação com pessoas:** para cada bot numerado, 200 partidas públicas de blitz do chess.com com jogadores a até 50 pontos do rating. Compara a perda média de chance e a frequência de erros graves. Meta: diferença de até 20%.
-3. **Ajuste:** muda apenas o rating interno e a temperatura no catálogo, e repete.
+2. **Comparação com pessoas:** para cada bot numerado, 200 partidas públicas de blitz do chess.com com jogadores a até 50 pontos do rating, no máximo 10 de cada jogador. Delas saem 600 posições, do 10º ao 119º meio-lance, em que a pessoa medida tinha a vez. O bot é medido nas mesmas posições: assim, a dificuldade das posições é a mesma para os dois. O Stockfish avalia todos os lances legais até a profundidade 10. No Maia-3, cada lance pesa com a probabilidade de o bot jogá-lo. Compara a perda média de chance e a frequência de erros graves. Meta: diferença de até 20% da tendência das pessoas, uma curva ajustada aos 19 ratings juntos, porque a medida de um rating sozinho oscila tanto quanto a meta.
+3. **Ajuste:** muda apenas o rating interno e a temperatura dos bots de Maia-3, ou o `UCI_Elo` dos bots de Stockfish, e repete. Entre os ajustes que deixam um bot de Maia-3 dentro da meta do item 2, a ferramenta escolhe os que mais aproximam a diferença de força entre vizinhos da diferença nominal. A força prevista vem de um modelo ajustado aos torneios: `0,525 × rating interno + 171 × ln(1 / temperatura)`, válido para ratings internos de 700 a 2200. Cada bot fica pelo menos 40 pontos de força acima do anterior.
+
+As duas metas competem: bots que erram como as pessoas do mesmo rating ficam mais próximos entre si do que os ratings indicam. Quando não dá para cumprir as duas, vale a comparação com pessoas, e a diferença de força fica registrada.
 
 A ferramenta de duelos e uma primeira correção das temperaturas entram já na etapa 2.
 
@@ -283,7 +289,7 @@ A coleta usa a API pública do chess.com, com requisições em sequência. Os da
 - **Unitários (Vitest):** fim de jogo, relógio, desfazer, PGN, conversão de posição para o Maia, espelhamento de lances, catálogo, chance de vitória e classificação.
 - **Referência do Maia:** pelo menos 50 posições, incluindo pretas, roque, en passant e promoção, comparadas com a saída do modelo oficial. Tolerância de 0,005 por probabilidade.
 - **Integração:** partidas completas entre bots sem lance ilegal, cancelamento e reinício dos workers.
-- **Navegador (Playwright):** jogar, desfazer, pedir dica, recuperar a partida, analisar, exportar e jogar offline, em 375 × 667 e 1440 × 900, com Chromium e WebKit.
+- **Navegador (Playwright):** jogar, desfazer, pedir dica, recuperar a partida, analisar, exportar e jogar offline, em 375 × 667 e 1440 × 900, com Chromium e WebKit. O teste offline desliga o próprio servidor no meio. Contraste e tamanho dos botões são medidos em todas as telas.
 - **Manual:** um iPhone e um Android reais antes de publicar.
 
 Metas em um celular intermediário: lance do Maia em até 1 s depois de carregado e tela sem travar enquanto o motor calcula.
