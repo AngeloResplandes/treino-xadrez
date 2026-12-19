@@ -8,6 +8,8 @@ Durante a partida você pode pedir dica, desfazer lances e ligar a barra de aval
 
 As partidas ficam guardadas neste navegador. No histórico, você pode continuar, analisar lance a lance, exportar em PGN ou apagar cada uma.
 
+Depois da primeira visita, o site funciona sem internet e pode ser adicionado à tela inicial. No computador, dá para jogar pelo teclado: Tab até o tabuleiro, setas para escolher a casa e Enter para mover.
+
 ## Rodar
 
 Requer Node 22 ou mais novo.
@@ -37,10 +39,32 @@ Comparar a força de dois bots:
 
 Medir o Maia-3 em um aparelho: abra o site com `#diagnostico` no fim do endereço.
 
+## Calibrar os bots
+
+Compare os erros de cada bot com os de pessoas do mesmo rating, nas mesmas posições:
+
+    node tools/collect-games.mjs 200
+    node tools/compare.mjs
+
+O primeiro comando baixa cerca de 37 MB de partidas públicas da API do chess.com para `.calibracao/`, que fica fora do repositório. O segundo leva cerca de 1 hora na primeira vez e reaproveita as avaliações depois. Com `--tune`, ele sugere rating interno e temperatura para os bots de Maia-3.
+
+Torneio entre bots vizinhos, com 200 partidas por par. Leva cerca de 3 horas, por causa dos bots de Stockfish. Deixe o computador na tomada, sem modo de economia de energia e sem repouso: o Stockfish joga com tempo fixo por lance e fica mais fraco num processador mais lento.
+
+    node tools/tournament.mjs 200
+
+Os resultados ficam em `docs/calibracao.md`.
+
+## Publicar
+
+A Vercel publica o site a cada envio ao GitHub. Para conferir um endereço:
+
+    node tools/check-site.mjs https://seu-site.vercel.app/
+
 ## Documentação
 
 - Especificação: `docs/superpowers/specs/2026-12-17-chess-pve-design.md`
 - Roteiro: `docs/superpowers/plans/2026-12-17-roteiro.md`
+- Calibração: `docs/calibracao.md`
 
 ## Licença
 

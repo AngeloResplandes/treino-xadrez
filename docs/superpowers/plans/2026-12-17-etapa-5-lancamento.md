@@ -3259,7 +3259,7 @@ Esperado: "Tudo certo." A linha do runtime do Maia-3 deve mostrar `br` ou `gzip`
 **Arquivos:**
 - Modificar: `README.md`
 
-- [ ] **Passo 1: atualizar o README**
+- [x] **Passo 1: atualizar o README**
 
 `README.md`:
 
@@ -3310,12 +3310,12 @@ Esperado: "Tudo certo." A linha do runtime do Maia-3 deve mostrar `br` ou `gzip`
  
 ```
 
-- [ ] **Passo 2: verificar do zero**
+- [x] **Passo 2: verificar do zero**
 
 Comando: `rm -rf node_modules dist public/engines public/icons && npm ci && npm run engines && npm test && npm run test:model && npm run e2e`
 Esperado: 140 testes unitários, 2 com o modelo real e 172 de navegador passam.
 
-- [ ] **Passo 3: commit**
+- [x] **Passo 3: commit**
 
 ```bash
 git add README.md
