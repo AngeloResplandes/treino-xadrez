@@ -5,3 +5,9 @@ export function registerServiceWorker() {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((error) => console.error(error))
   })
 }
+
+/** Depois de o Maia-3 carregar: guarda o que foi baixado antes de o service worker ficar pronto. */
+export function keepMaiaOffline() {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
+  void navigator.serviceWorker.ready.then(({ active }) => active?.postMessage('guardar-maia'))
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { STOCKFISH_MIN_ELO, stockfishFor, type Bot } from '../bots/catalog'
 import { engines } from '../engines'
+import { keepMaiaOffline } from '../offline/register'
 import { Avatar } from './Avatar'
 
 type LoadingScreenProps = { bot: Bot; onReady: () => void; onUseStockfish: () => void; onExit: () => void }
@@ -14,7 +15,10 @@ export function LoadingScreen({ bot, onReady, onUseStockfish, onExit }: LoadingS
   useEffect(() => {
     let active = true
     engines.maia.load((value) => active && setFraction(value)).then(
-      () => active && onReady(),
+      () => {
+        keepMaiaOffline()
+        if (active) onReady()
+      },
       (error) => {
         console.error(error)
         if (active) setFailed(true)

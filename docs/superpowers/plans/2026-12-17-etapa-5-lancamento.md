@@ -3240,17 +3240,19 @@ git commit -m "chore: link do código-fonte na tela Sobre"
 git push
 ```
 
-- [ ] **Passo 6: importar o projeto na Vercel (com sua aprovação)**
+- [x] **Passo 6: importar o projeto na Vercel (com sua aprovação)**
 
 Em vercel.com, entre com a conta do GitHub e escolha "Add New…", "Project" e o repositório. A Vercel lê o `vercel.json`. Não mude nada e clique em "Deploy".
 
-- [ ] **Passo 7: conferir o site publicado**
+- [x] **Passo 7: conferir o site publicado**
 
 ```bash
 node tools/check-site.mjs https://SEU-PROJETO.vercel.app/
 ```
 
 Esperado: "Tudo certo." A linha do runtime do Maia-3 deve mostrar `br` ou `gzip`. Com compressão, o primeiro download de um bot de Maia-3 cai de 26 MB para cerca de 15 MB.
+
+**Depois da publicação.** O `check-site.mjs` passou em https://treino-xadrez-kohl.vercel.app/, com compressão `br`. Uma partida no site publicado mostrou um defeito que os testes não viam: na primeira visita, quem abria um bot de Maia-3 antes de o service worker ficar pronto não tinha o modelo guardado, e o bot não abria sem internet. A correção está em `service-worker.js`, `register.ts` e `LoadingScreen.tsx`, com um teste novo em `e2e/offline.spec.ts`. Os testes de navegador passaram de 172 para 176.
 
 ---
 

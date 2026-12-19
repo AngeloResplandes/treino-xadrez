@@ -3,6 +3,8 @@ const { version, precache, onDemand } = self.__OFFLINE__
 const SITE = `site-${version}`
 /** O Maia-3 fica de uma versão para a outra enquanto o arquivo for o mesmo, para não baixar 25 MB de novo. */
 const ENGINES = 'motores'
+/** Arquivos do Maia-3 que estão sendo guardados agora, por endereço. */
+const saving = new Map()
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(SITE).then((cache) => cache.addAll(precache)))
@@ -39,6 +41,26 @@ async function fromEngines(event) {
   if (cached) return cached
   const response = await fetch(event.request)
   // A página recebe a resposta enquanto ela é guardada, e a barra de progresso continua andando.
-  if (response.ok) event.waitUntil(cache.put(event.request, response.clone()))
+  if (response.ok) {
+    const { url } = event.request
+    const saved = cache.put(event.request, response.clone()).finally(() => saving.delete(url))
+    saving.set(url, saved)
+    event.waitUntil(saved)
+  }
   return response
+}
+
+// Na primeira visita, o Maia-3 pode ser baixado antes de este service worker controlar a página.
+self.addEventListener('message', (event) => {
+  if (event.data === 'guardar-maia') event.waitUntil(saveEngines())
+})
+
+async function saveEngines() {
+  const cache = await caches.open(ENGINES)
+  for (const path of onDemand) {
+    const { href } = new URL(path, self.registration.scope)
+    await saving.get(href)?.catch(() => undefined)
+    // A página acabou de baixar o arquivo: "force-cache" reaproveita a cópia do navegador, quando ela existe.
+    if (!(await cache.match(href))) await cache.add(new Request(href, { cache: 'force-cache' }))
+  }
 }
