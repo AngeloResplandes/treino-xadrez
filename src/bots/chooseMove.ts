@@ -72,10 +72,15 @@ async function stockfishMove(
 }
 
 /** Temperatura 1 segue as probabilidades do modelo. Valores menores favorecem os lances mais prováveis. */
+export function tempered(probabilities: number[], temperature: number): number[] {
+  const weights = probabilities.map((probability) => probability ** (1 / temperature))
+  const total = weights.reduce((sum, weight) => sum + weight, 0)
+  return weights.map((weight) => weight / total)
+}
+
 export function sample(options: Policy['moves'], temperature: number, random: () => number): string {
-  const weights = options.map(({ probability }) => probability ** (1 / temperature))
-  let target = random() * weights.reduce((sum, weight) => sum + weight, 0)
-  const index = weights.findIndex((weight) => (target -= weight) < 0)
+  let target = random()
+  const index = tempered(options.map(({ probability }) => probability), temperature).findIndex((weight) => (target -= weight) < 0)
   return options.at(index)!.uci
 }
 

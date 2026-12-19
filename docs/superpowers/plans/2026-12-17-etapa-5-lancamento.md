@@ -1660,7 +1660,7 @@ As medidas são as da análise da etapa 4: perda média de chance de vitória e 
 
 A escolha dos ajustes segue duas metas da especificação: errar como as pessoas, com até 20% de diferença, e manter a distância de força entre vizinhos perto da distância entre os ratings. A distância vem de um modelo ajustado aos torneios do protótipo, `maiaStrength`.
 
-- [ ] **Passo 1: escrever os testes das contas**
+- [x] **Passo 1: escrever os testes das contas**
 
 `src/calibration/elo.test.ts`:
 
@@ -1785,12 +1785,12 @@ describe('chooseInOrder', () => {
 })
 ```
 
-- [ ] **Passo 2: ver os testes falharem**
+- [x] **Passo 2: ver os testes falharem**
 
 Comando: `npm test`
 Esperado: FALHA com `Cannot find module './elo'` e `Cannot find module './errors'`. Os outros 128 passam.
 
-- [ ] **Passo 3: implementar as contas**
+- [x] **Passo 3: implementar as contas**
 
 `src/calibration/elo.ts`:
 
@@ -1985,12 +1985,12 @@ export function chooseInOrder(bots: Tuning[], strength = maiaStrength): Candidat
  
 ```
 
-- [ ] **Passo 4: ver os testes passarem**
+- [x] **Passo 4: ver os testes passarem**
 
 Comando: `npm test`
 Esperado: 140 testes passam.
 
-- [ ] **Passo 5: ferramentas de calibração**
+- [x] **Passo 5: ferramentas de calibração**
 
 `tools/engines.mjs` reúne o que o duelo da etapa 2 fazia sozinho: carregar o código do site pelo Vite e abrir os motores no Node.
 
@@ -2623,7 +2623,7 @@ async function measure(bot) {
 Comando: `npx tsc --noEmit && node tools/tournament.mjs 2 --jobs 2 --pairs nina-beto`
 Esperado: uma tabela com a linha "Nina × Beto" e 2 partidas somadas no placar.
 
-- [ ] **Passo 6: baixar as partidas das pessoas**
+- [x] **Passo 6: baixar as partidas das pessoas**
 
 ```bash
 node tools/collect-games.mjs 200
@@ -2631,7 +2631,7 @@ node tools/collect-games.mjs 200
 
 Baixa cerca de 37 MB da API pública do chess.com, em sequência, como a API pede. Os dados ficam em `.calibracao/`, fora do repositório. Esperado: 200 partidas para cada um dos 19 ratings, de pelo menos 130 jogadores diferentes em cada um.
 
-- [ ] **Passo 7: comparar bots e pessoas e escolher os ajustes**
+- [x] **Passo 7: comparar bots e pessoas e escolher os ajustes**
 
 ```bash
 node tools/compare.mjs --tune
@@ -2643,7 +2643,7 @@ Esperado: a última tabela sugere, para cada bot de Maia-3, um rating interno e 
 
 Os valores de `UCI_Elo` dos bots de Stockfish não saem desta ferramenta. Eles vêm do torneio: Karina desceu 100 pontos, porque ganhava de João por bem mais que o indicado, e os outros seguem a diferença de rating. Na conferência, Karina venceu João por 121 ± 51 pontos, contra 50 indicados, dentro da meta de 100.
 
-- [ ] **Passo 8: atualizar o teste do catálogo**
+- [x] **Passo 8: atualizar o teste do catálogo**
 
 `src/bots/chooseMove.test.ts`:
 
@@ -2703,7 +2703,7 @@ Os valores de `UCI_Elo` dos bots de Stockfish não saem desta ferramenta. Eles v
 Comando: `npm test`
 Esperado: 3 testes de `chooseMove.test.ts` falham, porque o catálogo ainda tem os valores antigos: "bots de Stockfish usam os próprios parâmetros", "bots de Maia-3 sorteiam conforme as probabilidades" e "o substituto do Maia-3 fica abaixo dos bots de Master". Os outros 137 passam.
 
-- [ ] **Passo 9: aplicar os ajustes**
+- [x] **Passo 9: aplicar os ajustes**
 
 `src/bots/catalog.ts`:
 
@@ -2857,7 +2857,7 @@ O substituto do Maia-3, usado quando o modelo não carrega, segue a mesma escala
 Comando: `npm test && npx tsc --noEmit && npm run e2e`
 Esperado: 140 testes unitários e 172 de navegador passam.
 
-- [ ] **Passo 10: conferir a ordem de força com um torneio**
+- [x] **Passo 10: conferir a ordem de força com um torneio**
 
 ```bash
 node tools/tournament.mjs 200 --save .calibracao/torneio
@@ -2879,7 +2879,7 @@ node tools/compare.mjs
 
 Esperado: nos bots de Maia-3, os mesmos números de `docs/calibracao.md`, abaixo. Nos de Stockfish, que jogam um lance por posição com tempo fixo, os números oscilam. Léo e Nilo ficam fora da meta em erros graves.
 
-- [ ] **Passo 11: registrar a calibração**
+- [x] **Passo 11: registrar a calibração**
 
 `docs/calibracao.md`:
 
@@ -3038,7 +3038,7 @@ node tools/compare.mjs
 A coleta baixa cerca de 37 MB. A primeira comparação leva cerca de 1 hora em um Mac com 10 núcleos, e o torneio, cerca de 3 horas, com o computador na tomada. Os dados ficam em `.calibracao/`, fora do repositório.
 ````
 
-- [ ] **Passo 12: commit**
+- [x] **Passo 12: commit**
 
 ```bash
 git add .gitignore src tools docs/calibracao.md

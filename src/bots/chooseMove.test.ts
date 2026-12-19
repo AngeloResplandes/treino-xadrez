@@ -36,7 +36,7 @@ describe('chooseMove', () => {
     const fake = engines({ stockfish: ['e7e5'] })
     await expect(chooseMove(request('nilo'), fake)).resolves.toEqual({ move: 'e7e5', source: 'stockfish' })
     expect(fake.stockfish.bestMove).toHaveBeenCalledWith(
-      { moves: ['a2a3'], movetimeMs: 600, elo: 2245 },
+      { moves: ['a2a3'], movetimeMs: 600, elo: 2275 },
       expect.anything(),
     )
   })
@@ -57,10 +57,10 @@ describe('chooseMove', () => {
 
   it('bots de Maia-3 sorteiam conforme as probabilidades', async () => {
     const fake = engines({ maia: policyOf({ e7e5: 0.7, d7d5: 0.3 }) })
-    // Bruno usa temperatura 1, que mantém as probabilidades do modelo.
-    await expect(chooseMove(request('bruno'), fake, () => 0.69)).resolves.toEqual({ move: 'e7e5', source: 'maia' })
-    await expect(chooseMove(request('bruno'), fake, () => 0.71)).resolves.toEqual({ move: 'd7d5', source: 'maia' })
-    expect(fake.maia.policy).toHaveBeenCalledWith({ fen: request('bruno').fen, rating: 1555 }, expect.anything())
+    // Nina usa temperatura 0,9, que leva 0,7 e 0,3 a cerca de 0,72 e 0,28.
+    await expect(chooseMove(request('nina'), fake, () => 0.71)).resolves.toEqual({ move: 'e7e5', source: 'maia' })
+    await expect(chooseMove(request('nina'), fake, () => 0.73)).resolves.toEqual({ move: 'd7d5', source: 'maia' })
+    expect(fake.maia.policy).toHaveBeenCalledWith({ fen: request('nina').fen, rating: 715 }, expect.anything())
   })
 
   it('troca o Maia-3 pelo Stockfish quando pedido', async () => {
@@ -124,8 +124,11 @@ describe('catálogo', () => {
     }
   })
 
-  it('quanto mais forte o bot de Maia-3, menor a temperatura', () => {
-    const temperatures = BOTS.flatMap(({ engine }) => (engine.kind === 'maia' ? engine.temperature : []))
+  it('quanto mais forte o bot de Maia-3, maior o rating interno e menor a temperatura', () => {
+    const engines = BOTS.flatMap(({ engine }) => (engine.kind === 'maia' ? [engine] : []))
+    const ratings = engines.map(({ rating }) => rating)
+    const temperatures = engines.map(({ temperature }) => temperature)
+    expect(ratings).toEqual([...ratings].sort((a, b) => a - b))
     expect(temperatures).toEqual([...temperatures].sort((a, b) => b - a))
   })
 
@@ -143,7 +146,7 @@ describe('catálogo', () => {
 
   it('o substituto do Maia-3 fica abaixo dos bots de Master', () => {
     expect(stockfishFor(botById('nina')).elo).toBe(STOCKFISH_MIN_ELO)
-    expect(stockfishFor(botById('joao')).elo).toBe(2050)
-    expect(stockfishFor(botById('karina')).elo).toBe(2075)
+    expect(stockfishFor(botById('joao')).elo).toBe(1925)
+    expect(stockfishFor(botById('karina')).elo).toBe(1975)
   })
 })

@@ -29,10 +29,15 @@ export function reviewMoves(moves: string[], positions: AnalysedPosition[]): Mov
   return moves.map((uci, index) => {
     const [before, after] = [positions[index], positions[index + 1]]
     if (uci === before.line[0]) return { kind: 'best', accuracy: 100, loss: 0 }
-    const drop = before.chance - after.chance
-    const loss = Math.max(0, index % 2 === 0 ? drop : -drop)
+    const loss = moveLoss(before.chance, after.chance, index % 2 === 0 ? 'w' : 'b')
     return { kind: classify(loss), accuracy: moveAccuracy(loss), loss }
   })
+}
+
+/** Chance de vitória perdida por quem jogou. As chances são do ponto de vista das brancas. */
+export function moveLoss(before: number, after: number, mover: Color): number {
+  const drop = before - after
+  return Math.max(0, mover === 'w' ? drop : -drop)
 }
 
 export const classify = (loss: number): MoveClass => LIMITS.find(([limit]) => loss < limit)?.[1] ?? 'blunder'

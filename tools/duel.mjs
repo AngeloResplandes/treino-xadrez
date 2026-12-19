@@ -1,25 +1,29 @@
 /**
  * Faz dois bots jogarem entre si e estima a diferença de força.
  *
- * Uso: node tools/duel.mjs <mais fraco> <mais forte> [partidas]
+ * Uso: node tools/duel.mjs <mais fraco> <mais forte> [partidas] [--json] [--save partidas.jsonl]
  * Para testar outra temperatura sem mudar o catálogo: node tools/duel.mjs elisa joao@0.5 100
+ *
+ * --json imprime o placar em JSON, para o torneio somar. --save acrescenta cada partida ao arquivo.
  */
-import { spawn } from 'node:child_process'
-import { readFile } from 'node:fs/promises'
-import { createRequire } from 'node:module'
-import { createServer } from 'vite'
+import { appendFile } from 'node:fs/promises'
+import { parseArgs } from 'node:util'
+import { loadSite, maiaPolicy, stockfishProcess } from './engines.mjs'
 
-const [weaker, stronger, total = '100'] = process.argv.slice(2)
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { json: { type: 'boolean' }, save: { type: 'string' } },
+})
+const [weaker, stronger, total = '100'] = positionals
 if (!stronger) throw new Error('Uso: node tools/duel.mjs <mais fraco> <mais forte> [partidas]')
 
-const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error' })
-const load = (path) => vite.ssrLoadModule(path)
+const site = await loadSite()
+const { load } = site
 const { botById } = await load('/src/bots/catalog.ts')
 const { chooseMove } = await load('/src/bots/chooseMove.ts')
 const { currentFen, newGame, playMove, turn } = await load('/src/game/game.ts')
-const { createPredict } = await load('/src/engines/maia/session.ts')
-const { decodePolicy, encodeBoard } = await load('/src/engines/maia/encoding.ts')
 const { StockfishClient } = await load('/src/engines/stockfish.ts')
+const { estimate } = await load('/src/calibration/elo.ts')
 
 /** "joao@0.5" muda a temperatura de João só neste duelo. */
 function contestant(text) {
@@ -29,33 +33,8 @@ function contestant(text) {
   return bot
 }
 
-/** Adapta o processo do Stockfish em Node ao formato de worker que o cliente espera. */
-function stockfishProcess() {
-  const path = createRequire(import.meta.url)('stockfish').findEngine('lite-single')
-  const child = spawn(process.execPath, [path])
-  const worker = {
-    onmessage: null,
-    onerror: null,
-    postMessage: (command) => child.stdin.write(`${command}\n`),
-    terminate: () => child.kill(),
-  }
-  child.stdout.on('data', (data) => worker.onmessage?.({ data: String(data) }))
-  return worker
-}
-
-const runtime = await readFile('node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm')
-const model = await readFile('public/engines/maia3-5m.fp16.onnx')
-const predict = await createPredict(new Uint8Array(runtime).buffer, new Uint8Array(model))
 const stockfish = new StockfishClient(stockfishProcess)
-const engines = {
-  stockfish,
-  maia: {
-    policy: async ({ fen, rating }) => {
-      const { moveLogits, valueLogits } = await predict(encodeBoard(fen), rating)
-      return decodePolicy(fen, moveLogits, valueLogits)
-    },
-  },
-}
+const engines = { stockfish, maia: { policy: await maiaPolicy(load) } }
 
 async function play(white, black) {
   let game = newGame({ botId: white.id, playerColor: 'b', timeControl: 'none' })
@@ -68,6 +47,10 @@ async function play(white, black) {
       signal: new AbortController().signal,
     }
     game = playMove(game, (await chooseMove(request, engines)).move, 0)
+  }
+  if (values.save) {
+    const record = { white: white.id, black: black.id, moves: game.moves.map((move) => move.uci), result: game.result }
+    await appendFile(values.save, `${JSON.stringify(record)}\n`)
   }
   return game.result.winner
 }
@@ -84,16 +67,16 @@ for (let index = 0; index < games; index++) {
   else if ((winner === 'w') === highIsWhite) wins++
 }
 
-// 0% e 100% dariam diferença infinita, então o resultado é limitado a meia partida das pontas.
-const score = (wins + draws / 2) / games
-const bounded = Math.min(Math.max(score, 0.5 / games), 1 - 0.5 / games)
-const elo = -400 * Math.log10(1 / bounded - 1)
-const margin = (1.96 * 400 * Math.sqrt((bounded * (1 - bounded)) / games)) / (Math.LN10 * bounded * (1 - bounded))
-const nominal = high.rating && low.rating ? high.rating - low.rating : '?'
-console.log(
-  `${stronger} x ${weaker}: +${wins} =${draws} -${games - wins - draws} (${Math.round(score * 100)}%) | ` +
-    `Elo ${Math.round(elo)} ± ${Math.round(margin)} | nominal ${nominal}`,
-)
+const losses = games - wins - draws
+if (values.json) console.log(JSON.stringify({ weaker, stronger, wins, draws, losses }))
+else {
+  const { score, elo, margin } = estimate({ wins, draws, losses })
+  const nominal = high.rating && low.rating ? high.rating - low.rating : '?'
+  console.log(
+    `${stronger} x ${weaker}: +${wins} =${draws} -${losses} (${Math.round(score * 100)}%) | ` +
+      `Elo ${Math.round(elo)} ± ${Math.round(margin)} | nominal ${nominal}`,
+  )
+}
 
 stockfish.dispose()
-await vite.close()
+await site.close()
