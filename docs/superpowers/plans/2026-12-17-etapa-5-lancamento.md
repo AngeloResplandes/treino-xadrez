@@ -3211,7 +3211,7 @@ git add vercel.json package.json scripts tools
 git commit -m "chore: publicação na Vercel e conferência do site"
 ```
 
-- [ ] **Passo 4: criar o repositório público (com sua aprovação)**
+- [x] **Passo 4: criar o repositório público (com sua aprovação)**
 
 Crie um repositório público vazio no GitHub, sem README nem licença, por exemplo `treino-xadrez`. Depois:
 
@@ -3222,7 +3222,7 @@ git push -u origin main
 
 Confira no GitHub que `.calibracao/`, `node_modules/` e `public/engines/` não foram enviados.
 
-- [ ] **Passo 5: apontar o link do código-fonte**
+- [x] **Passo 5: apontar o link do código-fonte**
 
 Em `src/ui/AboutScreen.tsx`, troque `null` pelo endereço do repositório:
 

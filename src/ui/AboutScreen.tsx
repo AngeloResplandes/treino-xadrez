@@ -1,5 +1,5 @@
 /** Endereço do código-fonte, que a AGPL-3.0 exige oferecer a quem usa o site. Preenchido na publicação. */
-export const SOURCE_URL: string | null = null
+export const SOURCE_URL: string | null = 'https://github.com/AngeloResplandes/treino-xadrez'
 
 const CREDITS = [
   { name: 'Maia-3', url: 'https://github.com/CSSLab/maia3', license: 'AGPL-3.0', note: 'do CSSLab, da Universidade de Toronto' },
