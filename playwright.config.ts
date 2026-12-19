@@ -5,7 +5,8 @@ const desktop = { width: 1440, height: 900 }
 
 export default defineConfig({
   testDir: 'e2e',
-  use: { baseURL: 'http://localhost:4173' },
+  // O service worker responderia antes de page.route, e os testes não conseguiriam trocar o motor. O teste offline o liga.
+  use: { baseURL: 'http://localhost:4173', serviceWorkers: 'block' },
   projects: [
     { name: 'celular-chromium', use: { browserName: 'chromium', viewport: phone, hasTouch: true } },
     { name: 'computador-chromium', use: { browserName: 'chromium', viewport: desktop } },

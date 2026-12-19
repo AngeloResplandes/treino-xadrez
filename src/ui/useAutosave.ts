@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { GameState } from '../game/game'
 import { worthSaving, type SavedGame } from '../game/savedGame'
 import { saveGame } from '../storage/db'
+import { persistStorage } from '../storage/persist'
 
 const CLOCK_SAVE_MS = 5_000
 
@@ -13,11 +14,17 @@ export function useAutosave({ id, version, startedAt }: SavedGame, game: GameSta
   const [failed, setFailed] = useState(false)
   const latest = useRef(game)
   latest.current = game
+  const askedToPersist = useRef(false)
 
   const save = () => {
     if (!worthSaving(latest.current)) return
     saveGame({ ...latest.current, id, version, startedAt, savedAt: Date.now() }).then(
-      () => setFailed(false),
+      () => {
+        setFailed(false)
+        if (askedToPersist.current) return
+        askedToPersist.current = true
+        persistStorage().catch((error) => console.error(error))
+      },
       (error) => {
         console.error(error)
         setFailed(true)

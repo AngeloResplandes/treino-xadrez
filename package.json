@@ -8,7 +8,7 @@
     "engines": "node scripts/copy-engines.mjs && node scripts/fetch-maia.mjs",
     "predev": "npm run engines",
     "dev": "vite",
-    "prebuild": "npm run engines",
+    "prebuild": "npm run engines && node scripts/icons.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "phone": "npm run build && node tools/phone.mjs",

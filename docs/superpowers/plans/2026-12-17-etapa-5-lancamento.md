@@ -264,7 +264,7 @@ O service worker guarda o site e o Stockfish na primeira visita. O Maia-3 e seu 
 
 Nos testes de navegador, o service worker fica bloqueado: ele responderia antes de `page.route`, e os testes não conseguiriam trocar o motor. O teste offline o libera e usa um servidor próprio, que é desligado no meio do teste. Só assim a falta de internet vale também para o service worker.
 
-- [ ] **Passo 1: escrever os testes de navegador**
+- [x] **Passo 1: escrever os testes de navegador**
 
 `e2e/offline.spec.ts`:
 
@@ -380,12 +380,12 @@ test('explica que o primeiro jogo contra um bot de Maia-3 precisa de internet', 
 +}
 ```
 
-- [ ] **Passo 2: ver os testes de navegador falharem**
+- [x] **Passo 2: ver os testes de navegador falharem**
 
 Comando: `npm run e2e`
 Esperado: 12 falham e 140 passam. Ainda não há service worker nem aviso no histórico. O teste "não sugere a tela inicial" já passa, porque o aviso ainda não existe.
 
-- [ ] **Passo 3: escrever o teste unitário**
+- [x] **Passo 3: escrever o teste unitário**
 
 `src/offline/manifest.test.ts`:
 
@@ -415,12 +415,12 @@ describe('offlineManifest', () => {
 })
 ```
 
-- [ ] **Passo 4: ver o teste unitário falhar**
+- [x] **Passo 4: ver o teste unitário falhar**
 
 Comando: `npm test`
 Esperado: FALHA com `Cannot find module './manifest'`. Os outros 114 passam.
 
-- [ ] **Passo 5: criar o service worker e o plugin que o gera**
+- [x] **Passo 5: criar o service worker e o plugin que o gera**
 
 `src/offline/manifest.ts`:
 
@@ -626,7 +626,7 @@ O plugin é importado com a extensão `.ts`. Sem ela, o Vite avisa a cada build 
      { name: 'computador-chromium', use: { browserName: 'chromium', viewport: desktop } },
 ```
 
-- [ ] **Passo 6: ícones e manifesto de instalação**
+- [x] **Passo 6: ícones e manifesto de instalação**
 
 Os ícones são gerados no build, sem biblioteca de imagem: um peão verde sobre o fundo do site.
 
@@ -758,7 +758,7 @@ for (const size of [180, 192, 512]) await writeFile(new URL(`${size}.png`, folde
  playwright-report
 ```
 
-- [ ] **Passo 7: proteger o histórico e explicar a falta de internet**
+- [x] **Passo 7: proteger o histórico e explicar a falta de internet**
 
 O Safari pode apagar os dados de um site que fica 7 dias sem ser aberto. Pedir armazenamento persistente evita isso em vários navegadores, e o site instalado na tela inicial fica fora dessa regra.
 
@@ -866,12 +866,12 @@ export async function isPersisted(): Promise<boolean> {
              {tooStrong
 ```
 
-- [ ] **Passo 8: ver os testes passarem**
+- [x] **Passo 8: ver os testes passarem**
 
 Comando: `npm test && npx tsc --noEmit && npm run e2e`
 Esperado: 115 testes unitários e 152 de navegador passam.
 
-- [ ] **Passo 9: commit**
+- [x] **Passo 9: commit**
 
 ```bash
 git add .gitignore index.html package.json playwright.config.ts tsconfig.json vite.config.ts public/manifest.webmanifest scripts src e2e

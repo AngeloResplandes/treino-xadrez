@@ -3,6 +3,7 @@ import { botById, BOTS, ratingLabel } from '../bots/catalog'
 import { toPgn } from '../game/pgn'
 import type { SavedGame } from '../game/savedGame'
 import { deleteAllGames, deleteGame, listGames } from '../storage/db'
+import { isPersisted } from '../storage/persist'
 import { Avatar } from './Avatar'
 import { resultLabel } from './labels'
 import { paths } from './route'
@@ -15,6 +16,7 @@ export function HistoryScreen() {
   const [botId, setBotId] = useState('')
   const [deleteFailed, setDeleteFailed] = useState(false)
   const games = useSaved(listGames, String(version))
+  const persisted = useSaved(isPersisted, 'persisted')
 
   const remove = (action: Promise<void>) => {
     action.then(
@@ -37,6 +39,12 @@ export function HistoryScreen() {
       {games === null && <p role="alert">O navegador não deixou ler as partidas guardadas.</p>}
       {deleteFailed && <p role="alert">Não foi possível apagar. Tente de novo.</p>}
       {games?.length === 0 && <p>Suas partidas aparecem aqui. Elas ficam guardadas só neste navegador.</p>}
+      {games && games.length > 0 && persisted === false && (
+        <p className="hint">
+          O navegador pode apagar estas partidas se o site ficar muitos dias sem ser aberto. Para evitar, adicione o
+          site à tela inicial.
+        </p>
+      )}
       {games && games.length > 0 && (
         <div className="history-tools">
           <label>

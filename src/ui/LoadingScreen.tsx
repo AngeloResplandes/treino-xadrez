@@ -41,7 +41,11 @@ export function LoadingScreen({ bot, onReady, onUseStockfish, onExit }: LoadingS
       {failed ? (
         <div role="alert">
           <h1>{bot.name} não conseguiu chegar</h1>
-          <p>O primeiro jogo contra este bot precisa baixar até 26 MB. Confira sua conexão e tente de novo.</p>
+          <p>
+            {navigator.onLine
+              ? 'O primeiro jogo contra este bot precisa baixar até 26 MB. Confira sua conexão e tente de novo.'
+              : 'Você está sem internet. O primeiro jogo contra este bot precisa baixar até 26 MB. Depois disso, ele funciona sem conexão.'}
+          </p>
           <p>
             Você também pode jogar agora com o Stockfish no lugar deste bot.{' '}
             {tooStrong

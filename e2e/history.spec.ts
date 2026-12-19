@@ -52,3 +52,16 @@ test('a escolha mostra o placar e lembra cor e tempo', async ({ page }) => {
   await page.getByText('Karina', { exact: true }).click()
   await expect(page.getByText('Placar: 0 vitórias, 0 empates, 1 derrota.')).toBeVisible()
 })
+
+for (const persisted of [false, true]) {
+  test(`${persisted ? 'não sugere' : 'sugere'} a tela inicial quando o navegador ${persisted ? 'protege' : 'pode apagar'} as partidas`, async ({ page }) => {
+    await page.addInitScript((value) => {
+      for (const name of ['persisted', 'persist'])
+        Object.defineProperty(StorageManager.prototype, name, { value: async () => value })
+    }, persisted)
+    await resignQuickly(page, 'Karina')
+    await page.goto('/#/historico')
+    await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1)
+    await expect(page.getByText('adicione o site à tela inicial')).toHaveCount(persisted ? 0 : 1)
+  })
+}
